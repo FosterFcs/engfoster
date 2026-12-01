@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /redes/
 
 Sitemap: https://engfoster.com.br/sitemap.xml
