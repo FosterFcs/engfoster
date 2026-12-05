@@ -94,7 +94,10 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 34px
 .mapa .in{position:absolute;left:0;top:0;width:768px;height:768px;transform-origin:0 0}
 .mapa img{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none}
 .mapa svg{position:absolute;left:0;top:0;width:768px;height:768px}
-.mapa .hd{fill:#fff;stroke:#c8102e;stroke-width:3;cursor:grab}
+.mapa .hd{fill:#fff;stroke:#c8102e;stroke-width:3;cursor:grab}.mapa .hd.sel{fill:#ffd400}.mapa .mid{fill:#c8102e;stroke:#fff;stroke-width:2;cursor:copy;opacity:.85}
+.satpv[hidden]{display:none}.mapa .zm{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:6px;z-index:2}.mapa .zm button{width:40px;height:40px;border-radius:8px;border:0;background:#fff;color:#111;font:700 22px Inter,Arial,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}.mapa{cursor:move}
+.satpv{display:flex;gap:12px;align-items:flex-start;margin-top:10px}.satpv img{width:140px;border-radius:8px;border:1px solid var(--line)}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ops>div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.ops h4{margin:0 0 4px;font-size:14px}@media(max-width:720px){.ops{grid-template-columns:1fr}}
 .satfull{position:fixed;inset:0;z-index:999;background:#111;padding:10px 12px;display:flex;flex-direction:column;align-items:center;overflow:auto}
 .satfull .mapa{width:min(100%,calc(100vh - 150px));flex:none;margin-top:4px}
 .satfull .hint{color:#fff;text-align:center;margin:6px 0}
@@ -150,16 +153,18 @@ body.nosc{overflow:hidden}
   <div id="casaBox">
   <details id="satBox" class="box" style="margin-top:12px">
    <summary>Medir pelo endereço (satélite)</summary>
-   <p class="hint">Digite o endereço: a imagem de satélite aparece com o contorno do telhado detectado. Arraste os cantos vermelhos para cobrir <b>só o telhado do serviço</b> (sem abrigos, garagens ou edículas).</p>
+   <p class="hint">Digite o endereço: a imagem de satélite aparece com o contorno do telhado detectado. Arraste os cantos brancos para cobrir <b>só o telhado do serviço</b> (sem abrigos, garagens ou edículas). Telhado em L ou com recortes: use "Formato em L" ou arraste as bolinhas vermelhas do meio das linhas para criar novos cantos. Use + e − para aproximar e arraste o fundo do mapa para mover.</p>
    <label for="satEnd">Endereço da obra</label>
    <input id="satEnd" type="text" placeholder="Rua, número, bairro, cidade">
    <div class="acts"><button class="btn pri" id="satGo" type="button">Buscar no satélite</button></div>
    <p class="hint" id="satMsg" role="status"></p>
    <div id="satRes" hidden>
-    <div class="mapa" id="mapa"><div class="in" id="mapIn"></div><span class="cr">Imagens © Google</span></div>
+    <div class="mapa" id="mapa"><div class="in" id="mapIn"></div><div class="zm"><button type="button" id="zIn" aria-label="Aproximar">+</button><button type="button" id="zOut" aria-label="Afastar">−</button></div><span class="cr">Imagens © Google</span></div>
     <p class="hint" id="satArea"></p>
     <div class="acts"><button class="btn pri" id="satUse" type="button">Usar esta medida</button><button class="btn" id="satReset" type="button">Voltar ao contorno detectado</button><button class="btn" id="satBig" type="button" aria-pressed="false">Ampliar mapa</button></div>
+    <div class="acts"><button class="btn" id="satL" type="button">Formato em L</button><button class="btn" id="satDel" type="button" disabled>Remover canto selecionado</button></div>
    </div>
+   <div class="satpv" id="satPv" hidden><img id="satPvImg" alt="Imagem do satélite com o contorno medido"><div><p class="hint" id="satPvTxt"></p><label class="chk"><input id="satInc" type="checkbox" checked> Incluir esta imagem na proposta</label><div class="acts"><button class="btn" id="satRm" type="button">Remover imagem</button></div></div></div>
   </details>
   <label>Tipo de telhado</label>
   <div class="seg" id="seg">
@@ -373,6 +378,16 @@ body.nosc{overflow:hidden}
     <p class="hint">Preço para o cliente em cada cenário (com imposto e ART). A linha destacada é o desconto atual.</p>
     <div style="overflow-x:auto"><table id="dtab"></table></div>
    </div>
+   <label class="chk"><input id="opOn" type="checkbox"> Oferecer 3 opções ao cliente (Básica · Padrão · Premium)</label>
+   <div class="box" id="opBox" hidden>
+    <p class="hint">A opção do meio usa o valor calculado acima. Para as outras, digite o preço de cada uma, por exemplo com outra linha de telha ou com calhas e forro. Deixe o valor vazio para não mostrar a opção.</p>
+    <div class="ops">
+     <div><h4>Opção 1</h4><label for="op1n">Nome</label><input id="op1n" type="text" value="Básica"><label for="op1d">O que muda</label><input id="op1d" type="text" value="Shingle linha de entrada, sem calhas"><label for="op1v">Valor (R$)</label><input id="op1v" type="number" step="100" min="0" value=""></div>
+     <div><h4>Opção 2 · recomendada</h4><label for="op2n">Nome</label><input id="op2n" type="text" value="Padrão"><label for="op2d">O que muda</label><input id="op2d" type="text" value="Escopo completo desta proposta"><label>Valor</label><p class="q" id="op2v" style="margin:6px 0;font-weight:700">—</p></div>
+     <div><h4>Opção 3</h4><label for="op3n">Nome</label><input id="op3n" type="text" value="Premium"><label for="op3d">O que muda</label><input id="op3d" type="text" value="Shingle linha superior, calhas e condutores"><label for="op3v">Valor (R$)</label><input id="op3v" type="number" step="100" min="0" value=""></div>
+    </div>
+    <div class="acts"><button class="btn" id="opSug" type="button">Sugerir valores (−10% e +20%)</button></div>
+   </div>
   </section>
 
   <section class="panel" aria-label="Escopo da proposta">
@@ -403,6 +418,8 @@ body.nosc{overflow:hidden}
    <h2>Ajuda e suporte</h2>
    <details><summary>Como medir o telhado?</summary><p>Meça o comprimento e a largura da casa (de parede a parede) e o beiral. A calculadora soma o beiral e corrige a área pela inclinação. Se não souber a inclinação, use 30% (cerca de 17°), que é comum em shingle.</p></details>
    <details><summary>A medição pelo satélite é exata?</summary><p>A área vista de cima costuma acertar com poucos por cento de diferença, mas o Google pode juntar ao telhado abrigos, garagens ou árvores. Por isso você sempre confere e ajusta o contorno. A inclinação e o número de águas não vêm do satélite: informe pelo tipo de telha ou pela altura da cumeeira. Confirme as medidas na vistoria antes de comprar.</p></details>
+   <details><summary>E telhado em L ou com recortes?</summary><p>No mapa, toque em "Formato em L" e leve os 6 cantos às quinas do telhado: a calculadora monta a casa em L com a água-furtada certa. Para outros formatos, arraste as bolinhas vermelhas do meio das linhas para criar mais cantos. A área sai certa, mas cumeeiras e rufos ficam aproximados.</p></details>
+   <details><summary>Como ofereço 3 opções ao cliente?</summary><p>No Orçamento, marque "Oferecer 3 opções". A opção do meio usa o valor calculado; nas outras, digite o preço, por exemplo com outra linha de telha ou com calhas e forro. A proposta mostra as 3 lado a lado, com a do meio como recomendada, e o cliente marca a escolhida na assinatura.</p></details>
    <details><summary>Qual a inclinação mínima do shingle?</summary><p>Depende da linha da telha, mas costuma ficar perto de 16,7% (cerca de 9,5°). Abaixo disso a calculadora avisa em vermelho e não se deve instalar shingle. Siga sempre o manual do fabricante.</p></details>
    <details><summary>Por que a quantidade de telhas tem perda?</summary><p>Os recortes em espigões, águas-furtadas e beirais geram sobras. A calculadora usa 10% em telhados simples e 15% a 20% em 4 águas, domos e pirâmides. Você pode ajustar em "Parâmetros do fabricante".</p></details>
    <details><summary>Como uso o orçamento de um fornecedor?</summary><p>Na seção Orçamento, marque "Usar orçamento de fornecedor" e digite o material total e a mão de obra por m² que ele cobrou. A calculadora mostra o seu lucro real depois do imposto e da ART e acende um alerta se a margem ficar abaixo do mínimo. A tabela de desconto mostra quanto cobrar em cada cenário de negociação.</p></details>
@@ -424,8 +441,8 @@ body.nosc{overflow:hidden}
 <script>
 {
 const $=id=>document.getElementById(id);
-const IDS=['qN','linha','kgT','iMin','moM2','moRet','desl','bdi','ent','prod','valid','chB','chC','chH','chBf','dmD','dmF','dmV','dmAb','ptW','ptH','ptP','piN','piS','piH','obra','medTipo','comp','larg','beiral','incl','hCum','af','lw','lp','lx','telAnt','madeira','obs','m2pac','perda','m2osb','m2sub','mcum','kgm2','nProp','cliTel','local','imp','art','mMin','pCli','fMat','fMo','fOut','fDesc','cond'];
-const CKS=['lOn','vent','refOn','chEmp','dmPort','dmCap','fornOn','inc_ret','inc_desc','inc_cac','inc_mad','inc_rufo','inc_calha','inc_forro','inc_pint','inc_art'];
+const IDS=['qN','linha','kgT','iMin','moM2','moRet','desl','bdi','ent','prod','valid','chB','chC','chH','chBf','dmD','dmF','dmV','dmAb','ptW','ptH','ptP','piN','piS','piH','obra','medTipo','comp','larg','beiral','incl','hCum','af','lw','lp','lx','telAnt','madeira','obs','m2pac','perda','m2osb','m2sub','mcum','kgm2','nProp','cliTel','local','imp','art','mMin','pCli','fMat','fMo','fOut','fDesc','cond','op1n','op1d','op1v','op2n','op2d','op3n','op3d','op3v'];
+const CKS=['lOn','vent','refOn','chEmp','dmPort','dmCap','fornOn','inc_ret','inc_desc','inc_cac','inc_mad','inc_rufo','inc_calha','inc_forro','inc_pint','inc_art','satInc','opOn'];
 const ck=id=>$(id).checked;
 let fmt='casa',tipo='4',D=null,downloads=null,fotos=[];
 let MK={};try{MK=JSON.parse(localStorage.getItem('shingleMarca')||'{}')||{}}catch(e){MK={}}
@@ -486,13 +503,17 @@ function geo(P){
   T.push({ly:'TEXTO',x:m/4+ts*.5,y:m/4,t:'ESPIGÃO',s:ts*.7,a:'s'});
   ar.push([A/2,m/5,0,-1],[xa,B-m/5,0,1],[m/5,B/2,-1,0],[A-m/5,B/2,1,0])}
  // ala: cumeeira própria + águas-furtadas
- let hw=0;
+ let hw=0,nvl=0;
  if(lok){const xm=x0+Wr/2,ya=B-Wr/2;hw=i*Wr/2;
   ln('CUMEEIRA',xm,ya,xm,B+Pp);ridge+=Pp+Wr/2;
-  ln('AGUAFURTADA',x0,B,xm,ya);ln('AGUAFURTADA',x0+Wr,B,xm,ya);
-  const vl=Math.sqrt(2*(Wr/2)**2+hw*hw);valley=2*vl;
+  /* ala rente à lateral da casa (4 águas): a água lateral continua pela ala, sem água-furtada desse lado */
+  const hip4=tp!=='1'&&tp!=='2',fe=hip4&&x0<1e-6,fd=hip4&&Math.abs(x0+Wr-A)<1e-6;
+  const mv=(xx)=>{const e=L.find(q=>q.ly==='ESPIGAO'&&Math.abs(q.x1-xx)<1e-9&&Math.abs(q.y1-B)<1e-9);if(e){e.x1=xm;e.y1=ya}};
+  if(fe)mv(0);else ln('AGUAFURTADA',x0,B,xm,ya);
+  if(fd)mv(A);else ln('AGUAFURTADA',x0+Wr,B,xm,ya);
+  const vl=Math.sqrt(2*(Wr/2)**2+hw*hw),nf=(fe?1:0)+(fd?1:0);valley=(2-nf)*vl;hips-=nf*vl;nvl=2-nf;
   eave+=2*Pp-Wr;rake+=Wr*k;
-  T.push({ly:'TEXTO',x:x0-ts*.3,y:B-Wr/4+ts*.3,t:'ÁGUA-FURTADA',s:ts*.7,a:'e'});
+  if(valley>0)T.push(x0>ts*6&&!fe?{ly:'TEXTO',x:x0-ts*.3,y:B-Wr/4+ts*.3,t:'ÁGUA-FURTADA',s:ts*.7,a:'e'}:{ly:'TEXTO',x:x0+Wr+ts*.3,y:B-Wr/4+ts*.3,t:'ÁGUA-FURTADA',s:ts*.7,a:'s'});
   ar.push([x0+Wr/4,B+Pp/2,-1,0,Wr*.32],[x0+3*Wr/4,B+Pp/2,1,0,Wr*.32])}
  // setas de caimento
  const al=Math.min(1.4,m*.16);
@@ -517,7 +538,7 @@ function geo(P){
  T.push({ly:'CARIMBO',x:0,y:by+ts*3.9,t:'Área inclinada '+f(area)+' m² · inclinação '+f(i*100,0)+'% ('+f(Math.atan(i)*180/Math.PI,1)+'°) · cotas em metros',s:ts*.8,a:'s'});
  T.push({ly:'CARIMBO',x:0,y:by+ts*5.1,t:assinatura(),s:ts*.8,a:'s'});
  const lbl=P.label||(NM[tp]+(lok?' em L':''));
- return{kind:'casa',lbl,desc:lbl+' · casa '+f(c)+' × '+f(l)+' m · beiral '+f(b)+' m · inclinação '+f(i*100,0)+'%',A,B,Bt,c,l,b,i,k,m,M,h,hw,ridge,hips,eave,rake,topo,valley,lok,lmsg,L,T,P:Pg,ts,g,by,out,area,ok:c>0&&l>0};
+ return{kind:'casa',lbl,desc:lbl+' · casa '+f(c)+' × '+f(l)+' m · beiral '+f(b)+' m · inclinação '+f(i*100,0)+'%',A,B,Bt,c,l,b,i,k,m,M,h,hw,ridge,hips,eave,rake,topo,valley,nvl,lok,lmsg,L,T,P:Pg,ts,g,by,out,area,ok:c>0&&l>0};
 }
 
 
@@ -725,7 +746,7 @@ function render(){
  $('fmt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===fmt));
  ['casa','chale','domo','pira'].forEach(k=>$(k+'Box').hidden=fmt!==k);$('portBox').hidden=!$('dmPort').checked;
  $('ventRow').hidden=!(fmt==='casa'||fmt==='chale');
- $('lBox').hidden=!$('lOn').checked;
+ $('lBox').hidden=!$('lOn').checked;$('opBox').hidden=!$('opOn').checked;
  const ref=$('refOn').checked;$('refBox').hidden=!ref;$('fotoSec').hidden=!ref;
  {const ct=$('medTipo').value==='contorno',b=num('beiral'),A=ct?num('comp'):num('comp')+2*b,B=ct?num('larg'):num('larg')+2*b;
   $('compLbl').textContent=ct?'Comprimento do contorno do telhado (m)':'Comprimento da casa (m)';$('largLbl').textContent=ct?'Largura do contorno do telhado (m)':'Largura da casa (m)';
@@ -737,7 +758,7 @@ function render(){
   f(Math.atan(i/100)*180/Math.PI,1)+'° de inclinação.';
  D=build();
  const lm=$('lMsg');lm.className='hint'+(D.lmsg?' b':'');
- lm.textContent=D.lmsg||(D.lok?'Água-furtada calculada: '+f(D.valley)+' m (2 linhas). Cumeeira da ala com '+f(D.hw)+' m de altura.':'');
+ lm.textContent=D.lmsg||(D.lok?(D.nvl?'Água-furtada calculada: '+f(D.valley)+' m ('+D.nvl+(D.nvl>1?' linhas).':' linha; a ala fica rente à lateral da casa).'):'Ala rente às laterais: sem água-furtada.')+' Cumeeira da ala com '+f(D.hw)+' m de altura.':'');
  $('dmMsg').textContent=fmt==='domo'&&D.msg?D.msg:'';$('piMsg').textContent=fmt==='pira'&&D.msg?D.msg:'';$('piMsg').className='hint'+(fmt==='pira'&&D.msg&&D.msg.startsWith('Inclinação baixa')?' b':'');
  if(!D.ok){$('svg').innerHTML='';$('tab').tBodies[0].innerHTML='<tr><td colspan="4">Informe as medidas.</td></tr>';return}
  const s=svgStr(D,false);
@@ -755,7 +776,7 @@ function renderOrc(R){
  updTot(o);
 }
 function updTot(o){
- $('kTot').textContent=brl(o.tot);
+ $('kTot').textContent=brl(o.tot);$('op2v').textContent=o.tot>0?brl(o.tot):'—';
  const L=[[o.forn?'Material (fornecedor)':'Materiais',o.mat],[(o.forn?'Mão de obra do fornecedor (':'Mão de obra (')+f(D.area,1)+' m²)',o.mo],...(o.ret?[[o.forn?'Outros do fornecedor':'Retirada do telhado antigo',o.ret]]:[]),['Frete, deslocamento e outros',o.out],...(o.art?[['ART e taxas técnicas',o.art]]:[]),['Custo total',o.custo],...(o.impV?[['Imposto ('+f(num('imp'),1)+'%)',o.impV]]:[]),['Lucro (margem real)',o.lucro]];
  $('otab').innerHTML=L.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(brl(r[1]))}</td></tr>`).join('')+`<tr class="big"><td>Valor para o cliente</td><td>${esc(brl(o.tot))}</td></tr><tr><td>Entrada (${f(num('ent'),0)}%) · saldo na conclusão</td><td>${esc(brl(o.ent))} · ${esc(brl(o.sal))}</td></tr><tr><td>Prazo estimado de execução</td><td>${o.dias} dias úteis</td></tr>`;
  const mm=num('mMin'),m=$('margem');
@@ -826,9 +847,12 @@ function naoInc(d){
  return N;
 }
 const FOSTER_CT='Av. Batista Borba, 401 – São Pedro – Santana de Parnaíba/SP<br>(24) 99209-6103 · (11) 93959-1627<br>comercial@fosterconstrucoes.com.br · www.fosterconstrucoes.com.br';
+function opcoes(o){if(!$('opOn').checked||!(o.tot>0))return null;
+ const L=[1,2,3].map(j=>({n:$('op'+j+'n').value.trim()||['Básica','Padrão','Premium'][j-1],d:$('op'+j+'d').value.trim(),v:j===2?o.tot:num('op'+j+'v'),rec:j===2})).filter(x=>x.v>0);
+ return L.length>1?L:null}
 function report(d,cli){
  const {R}=mats(d),ref=$('refOn').checked,obra=$('obra').value.trim()||'Obra',hoje=new Date().toLocaleDateString('pt-BR'),dl2=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
- const o=orc(d,R),cg=carga(d),nP=$('nProp').value.trim(),loc=$('local').value.trim(),cond=$('cond').value.trim();
+ const o=orc(d,R),ops=opcoes(o),sat=satImg&&satImg.img&&$('satInc').checked?satImg:null,cg=carga(d),nP=$('nProp').value.trim(),loc=$('local').value.trim(),cond=$('cond').value.trim();
  const rows=cli?'':R.map(r=>`<tr><td>${esc(r[0])}</td><td class="q">${esc(r[1])}</td><td>${esc(r[2])}</td><td class="b">${esc(r[3])}</td></tr>`).join('');
  let n=0;const H=t=>`<h2>${++n}. ${esc(t)}</h2>`;
  const refHtml=()=>ref?`${H('Vistoria do telhado existente')}<p><b>Telhado existente:</b> ${esc($('telAnt').value)}<br><b>Madeiramento:</b> ${esc($('madeira').selectedOptions[0].textContent)}</p>${$('obs').value.trim()?`<p><b>Observações:</b><br>${esc($('obs').value.trim()).replace(/\n/g,'<br>')}</p>`:''}`+
@@ -837,12 +861,12 @@ function report(d,cli){
  const head=mkNome()?`<div class="hd">${MK.logo?`<img src="${esc(MK.logo)}" alt="">`:''}<div><b>${esc(mkNome())}</b><span>${esc((MK.cont||'').trim())}</span></div></div>`:
   `<div class="lt"><div class="mk">F</div><div class="br"><b>FOSTER</b><span>ENGENHARIA &amp; CONSTRUÇÃO</span></div><div class="ct">${FOSTER_CT}</div></div>`;
  const pag=`Entrada de ${f(num('ent'),0)}% na aprovação (${brl(o.ent)}) e saldo na conclusão (${brl(o.sal)})`;
- const corpo=cli?`${H('Planta de cobertura')}${svgStr(d,true,cli)}${refHtml()}${H('Escopo dos serviços')}<ul>${escopo(d).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${H('Não incluso')}<ul>${naoInc(d).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`+
-  (o.tot>0?`${H('Investimento e condições')}<div class="vl"><b>${esc(brl(o.tot))}</b><span>Valor global — materiais e mão de obra</span></div><ul><li>Pagamento: ${esc(pag)}.</li><li>Prazo estimado de execução: ${o.dias} dias úteis, contado da liberação da obra.</li><li>Validade da proposta: ${o.val} dias.</li>${cond?cond.split(/\n+/).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join(''):''}</ul>`:`${H('Investimento')}<p>Valores constam na proposta comercial.</p>`)+
+ const corpo=cli?`${sat?H('Medição por satélite')+`<figure class="sat"><img src="${esc(sat.img)}" alt="Vista de satélite do telhado com o contorno medido"><figcaption>${esc(sat.txt)}. Imagens © Google. Medidas conferidas em vistoria antes da compra.</figcaption></figure>`:''}${H('Planta de cobertura')}${svgStr(d,true,cli)}${refHtml()}${H('Escopo dos serviços')}<ul>${escopo(d).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${H('Não incluso')}<ul>${naoInc(d).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`+
+  (o.tot>0?`${H('Investimento e condições')}${ops?`<div class="op3">${ops.map(x=>`<div class="${x.rec?'rec':''}">${x.rec?'<i>Recomendada</i>':''}<b>${esc(x.n)}</b><span>${esc(x.d)}</span><strong>${esc(brl(x.v))}</strong><small>Entrada ${esc(brl(x.v*num('ent')/100))}</small></div>`).join('')}</div><p class="s">O escopo descrito acima corresponde à opção ${esc(ops.find(x=>x.rec).n)}. As demais opções alteram apenas o que está indicado em cada uma.</p>`:`<div class="vl"><b>${esc(brl(o.tot))}</b><span>Valor global — materiais e mão de obra</span></div>`}<ul><li>Pagamento: ${esc(ops?`entrada de ${f(num('ent'),0)}% na aprovação e saldo na conclusão`:pag)}.</li><li>Prazo estimado de execução: ${o.dias} dias úteis, contado da liberação da obra.</li><li>Validade da proposta: ${o.val} dias.</li>${cond?cond.split(/\n+/).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join(''):''}</ul>`:`${H('Investimento')}<p>Valores constam na proposta comercial.</p>`)+
   `<p class="s">${esc(cg.txt.replace(/<[^>]+>/g,''))}</p><p class="al">Antes de executar qualquer serviço, consulte um responsável técnico habilitado.</p>
-  <div class="sg"><div><p>${esc(mkNome()?'':'Santana de Parnaíba, ')}${esc(dl2)}.</p><div class="ln"></div><p><b>${esc(assinatura())}</b></p></div><div><p>De acordo:</p><div class="ln"></div><p><b>${esc(obra)}</b> · Contratante · Data: ___/___/______</p></div></div>`
- :`<h2>Lista de material</h2><table><thead><tr><th>Item</th><th>Qtd.</th><th>Unid.</th><th>Base</th></tr></thead><tbody>${rows}</tbody></table><p>${cg.txt}</p>`+
-  (o.tot>0?`<h2>Custos e margem</h2><table>${o.forn?'':o.items.filter(x=>x.p).map(x=>`<tr><td>${esc(x.n)}</td><td class="q">${esc(f(x.q,x.q%1?2:0))} ${esc(x.u)} × ${esc(brl(x.p))}</td><td class="q">${esc(brl(x.q*x.p))}</td></tr>`).join('')}<tr><td><b>${o.forn?'Material (fornecedor)':'Materiais'}</b></td><td></td><td class="q">${esc(brl(o.mat))}</td></tr><tr><td>Mão de obra${o.forn?' (fornecedor)':''}</td><td></td><td class="q">${esc(brl(o.mo))}</td></tr>${o.ret?`<tr><td>${o.forn?'Outros do fornecedor':'Retirada'}</td><td></td><td class="q">${esc(brl(o.ret))}</td></tr>`:''}<tr><td>Frete e outros</td><td></td><td class="q">${esc(brl(o.out))}</td></tr>${o.art?`<tr><td>ART e taxas</td><td></td><td class="q">${esc(brl(o.art))}</td></tr>`:''}<tr><td><b>Custo total</b></td><td></td><td class="q">${esc(brl(o.custo))}</td></tr>${o.impV?`<tr><td>Imposto</td><td></td><td class="q">${esc(brl(o.impV))}</td></tr>`:''}<tr><td><b>Lucro</b></td><td>${esc(f(o.lp,1))}% do valor</td><td class="q">${esc(brl(o.lucro))}</td></tr><tr><td><b>Valor para o cliente</b></td><td></td><td class="q">${esc(brl(o.tot))}</td></tr></table>`:'')+
+  <div class="sg"><div><p>${esc(mkNome()?'':'Santana de Parnaíba, ')}${esc(dl2)}.</p><div class="ln"></div><p><b>${esc(assinatura())}</b></p></div><div><p>De acordo${ops?' — opção escolhida: '+ops.map(x=>'( ) '+esc(x.n)).join('  '):''}:</p><div class="ln"></div><p><b>${esc(obra)}</b> · Contratante · Data: ___/___/______</p></div></div>`
+ :`${sat?'<h2>Medição por satélite</h2>'+`<figure class="sat"><img src="${esc(sat.img)}" alt="Vista de satélite do telhado com o contorno medido"><figcaption>${esc(sat.txt)}. Imagens © Google. Medidas conferidas em vistoria antes da compra.</figcaption></figure>`:''}<h2>Lista de material</h2><table><thead><tr><th>Item</th><th>Qtd.</th><th>Unid.</th><th>Base</th></tr></thead><tbody>${rows}</tbody></table><p>${cg.txt}</p>`+
+  (o.tot>0?`<h2>Custos e margem</h2><table>${o.forn?'':o.items.filter(x=>x.p).map(x=>`<tr><td>${esc(x.n)}</td><td class="q">${esc(f(x.q,x.q%1?2:0))} ${esc(x.u)} × ${esc(brl(x.p))}</td><td class="q">${esc(brl(x.q*x.p))}</td></tr>`).join('')}<tr><td><b>${o.forn?'Material (fornecedor)':'Materiais'}</b></td><td></td><td class="q">${esc(brl(o.mat))}</td></tr><tr><td>Mão de obra${o.forn?' (fornecedor)':''}</td><td></td><td class="q">${esc(brl(o.mo))}</td></tr>${o.ret?`<tr><td>${o.forn?'Outros do fornecedor':'Retirada'}</td><td></td><td class="q">${esc(brl(o.ret))}</td></tr>`:''}<tr><td>Frete e outros</td><td></td><td class="q">${esc(brl(o.out))}</td></tr>${o.art?`<tr><td>ART e taxas</td><td></td><td class="q">${esc(brl(o.art))}</td></tr>`:''}<tr><td><b>Custo total</b></td><td></td><td class="q">${esc(brl(o.custo))}</td></tr>${o.impV?`<tr><td>Imposto</td><td></td><td class="q">${esc(brl(o.impV))}</td></tr>`:''}<tr><td><b>Lucro</b></td><td>${esc(f(o.lp,1))}% do valor</td><td class="q">${esc(brl(o.lucro))}</td></tr><tr><td><b>Valor para o cliente</b></td><td></td><td class="q">${esc(brl(o.tot))}</td></tr>${ops?ops.filter(x=>!x.rec).map(x=>`<tr><td>Opção ${esc(x.n)} (oferecida)</td><td>${esc(x.d)}</td><td class="q">${esc(brl(x.v))}</td></tr>`).join(''):''}</table>${ops?'<p class="s">As margens das opções Básica e Premium não são calculadas aqui: confira o custo de cada uma antes de enviar.</p>':''}`:'')+
   `<p class="al">Estimativa para orçamento. Confira as quantidades com o manual técnico do fabricante e com um responsável técnico antes de comprar e executar.</p>`;
  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${cli?'Proposta':'Interno'} — telhado shingle — ${esc(obra)}</title><style>
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:14px/1.5 Arial,sans-serif;color:#1b1e22;max-width:900px;margin:24px auto;padding:0 18px}h1{font-size:22px;margin:6px 0 0}h2{font-size:16px;margin:22px 0 8px;border-bottom:2px solid #1b1e22;padding-bottom:4px}
@@ -850,6 +874,7 @@ function report(d,cli){
 .g{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;break-inside:avoid}figure img{width:100%;border-radius:6px}figcaption{font-size:13px;margin-top:4px}
 .hd{display:flex;align-items:center;gap:14px;border-bottom:4px solid ${cor};padding-bottom:10px;margin-bottom:12px}.hd img{max-height:64px;max-width:180px}.hd b{font-size:18px}.hd span{display:block;color:#5d6168;font-size:12px}
 .lt{background:#111;color:#fff;display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:4px solid #c8102e;flex-wrap:wrap;margin-bottom:12px}.mk{width:42px;height:42px;background:#c8102e;border-radius:5px;display:grid;place-items:center;font:800 26px Arial}.br b{display:block;font-size:20px;letter-spacing:.06em;line-height:1}.br span{font-size:10px;letter-spacing:.12em;color:#ccc}.ct{margin-left:auto;font-size:11px;line-height:1.45;color:#ddd;text-align:right}
+.sat{margin:0 0 6px}.sat img{width:100%;max-width:640px;border-radius:6px;display:block}.op3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 4px}.op3>div{border:1px solid #ccc;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:3px;break-inside:avoid}.op3 .rec{border:2px solid ${cor};background:#f7f7f8}.op3 i{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:${cor};align-self:flex-start;padding:1px 8px;border-radius:10px}.op3 b{font-size:16px}.op3 span{font-size:12px;color:#5d6168;flex:1}.op3 strong{font-size:18px}.op3 small{font-size:11px;color:#5d6168}@media(max-width:640px){.op3{grid-template-columns:1fr}}
 .vl{background:#111;color:#fff;padding:10px 16px;border-left:8px solid ${cor};margin:6px 0 10px}.vl b{font-size:20px;display:block}.vl span{font-size:12px;color:#ccc}
 .al{margin-top:16px;padding:12px 14px;border-left:5px solid ${cor};background:#f5f5f6;font-weight:700;font-size:15px}.sg{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}.ln{border-top:1px solid #000;margin:30px 0 4px}.sg p{margin:0;font-size:13px}
 .ft{margin-top:22px;background:${mkNome()?'#fff':'#2f3135'};color:${mkNome()?'#5d6168':'#fff'};border-top:4px solid ${cor};padding:8px 12px;font-size:12px;text-align:center}@media(max-width:640px){.sg,.g{grid-template-columns:1fr}.ct{margin-left:0;text-align:left}}@media print{body{margin:0;max-width:none}h2{break-after:avoid}}</style></head><body>
@@ -876,7 +901,7 @@ $('bCopy').addEventListener('click',async()=>{
 const resumo=()=>{const {R}=mats(D),o=orc(D,R),nP=$('nProp').value.trim();
  return `Olá! Segue o resumo da proposta do telhado shingle — ${$('obra').value.trim()||'obra'}:\n\n`+
  `• ${D.lbl}, área aproximada de ${f(D.area,0)} m²\n• Inclui: ${escopo(D).join('; ')}\n• Não inclui: ${naoInc(D).join('; ')}\n`+
- (o.tot>0?`• Investimento: ${brl(o.tot)} — entrada de ${brl(o.ent)} e saldo de ${brl(o.sal)} na conclusão\n• Prazo estimado: ${o.dias} dias úteis · Validade: ${o.val} dias\n`:'')+
+ (o.tot>0?(opcoes(o)?`• Opções:\n${opcoes(o).map(x=>`   – ${x.n}${x.rec?' (recomendada)':''}: ${brl(x.v)}${x.d?' — '+x.d:''}`).join('\n')}\n• Pagamento: entrada de ${f(num('ent'),0)}% e saldo na conclusão\n`:`• Investimento: ${brl(o.tot)} — entrada de ${brl(o.ent)} e saldo de ${brl(o.sal)} na conclusão\n`)+`• Prazo estimado: ${o.dias} dias úteis · Validade: ${o.val} dias\n`:'')+
  `${nP?'\nProposta nº '+nP+'. ':'\n'}Fico à disposição para qualquer dúvida!\n\n${assinatura()}`};
 const abrir=url=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
 $('bZap').addEventListener('click',()=>{if(!D||!D.ok)return;const t=$('cliTel').value.replace(/\D/g,''),tel=t?(t.length<=11?'55'+t:t):'';abrir('https://wa.me/'+tel+'?text='+encodeURIComponent(resumo()));msg('Abrindo o WhatsApp com o resumo da proposta.')});
@@ -895,14 +920,14 @@ $('hSave').addEventListener('click',()=>{if(!D||!D.ok)return;const o=orc(D,mats(
  const i=hist.findIndex(x=>x.id===h.id);if(i>=0){h.status=hist[i].status;hist[i]=h}else{h.status='Rascunho';hist.unshift(h)}curId=h.id;
  msg(saveH()?'Orçamento salvo.':'Não foi possível salvar: memória do navegador cheia.');renderHist()});
 $('hNew').addEventListener('click',()=>{curId=null;const y=new Date().getFullYear(),nums=hist.map(h=>+((h.nP||'').match(/(\d+)$/)||[0,0])[1]).concat([+(($('nProp').value.match(/(\d+)$/)||[0,0])[1])]);
- $('obra').value='';$('local').value='';$('cliTel').value='';$('pCli').value='';$('obs').value='';$('nProp').value='SHG-'+y+'-'+String(Math.max(0,...nums)+1).padStart(2,'0');render();renderHist();msg('Novo orçamento iniciado. As fotos anteriores continuam na tela: remova as que não forem desta obra.');$('obra').focus()});
+ $('obra').value='';$('local').value='';$('cliTel').value='';$('pCli').value='';$('obs').value='';$('nProp').value='SHG-'+y+'-'+String(Math.max(0,...nums)+1).padStart(2,'0');$('op1v').value='';$('op3v').value='';satClear();render();renderHist();msg('Novo orçamento iniciado. As fotos anteriores continuam na tela: remova as que não forem desta obra.');$('obra').focus()});
 $('hList').addEventListener('click',e=>{const op=e.target.dataset.op,rm=e.target.dataset.rm;
  if(op){const h=hist.find(x=>x.id===op);if(!h)return;IDS.forEach(k=>{if(h.s[k]!=null)$(k).value=h.s[k]});CKS.forEach(k=>{if(h.s[k]!=null)$(k).checked=h.s[k]});if(h.s.tipo)tipo=h.s.tipo;if(h.s.fmt)fmt=h.s.fmt;curId=h.id;render();renderHist();msg('Orçamento "'+h.nome+'" aberto.');window.scrollTo({top:0,behavior:'smooth'})}
  if(rm){const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar?';setTimeout(()=>{if(b.isConnected){b.dataset.c='';b.textContent='Excluir'}},3000);return}hist=hist.filter(x=>x.id!==rm);if(curId===rm)curId=null;saveH();renderHist();msg('Orçamento excluído.')}});
 $('hList').addEventListener('change',e=>{const id=e.target.dataset.st;if(!id)return;const h=hist.find(x=>x.id===id);if(h){h.status=e.target.value;saveH()}});
 
 /* backup */
-const BK=['shingleCalc3','shinglePrecos','shingleHist','shingleMarca','shingleFotos'];
+const BK=['shingleCalc3','shinglePrecos','shingleHist','shingleMarca','shingleFotos','shingleSat'];
 $('bkOut').addEventListener('click',()=>{const o={app:'calculadora-shingle',v:1,data:new Date().toISOString()};BK.forEach(k=>{try{o[k]=localStorage.getItem(k)}catch(e){}});dl('backup-calculadora-shingle-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(o))});
 $('bkIn').addEventListener('change',e=>{const fl=e.target.files&&e.target.files[0];e.target.value='';if(!fl)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.app!=='calculadora-shingle')throw 0;BK.forEach(k=>{if(o[k]!=null)localStorage.setItem(k,o[k])});msg('Backup importado. Recarregando…');setTimeout(()=>location.reload(),800)}catch(x){msg('Arquivo de backup inválido.')}};r.readAsText(fl)});
 
@@ -913,36 +938,80 @@ $('inclPre').addEventListener('click',e=>{const b=e.target.closest('button');if(
 
 /* satélite */
 const SAT='https://foster-telhado.fosterconstrutora.workers.dev',SZ=20,TS=256;
-let satD=null,satPts=null,satPts0=null,satOrg=null,satSc=1;
+let satD=null,satPts=null,satPts0=null,satOrg=null,satSc=1,satSel=-1,satTiles=null,satV={x:0,y:0,s:768};
+let satImg=null;try{satImg=JSON.parse(localStorage.getItem('shingleSat')||'null')}catch(e){satImg=null}
 const wpx=(lat,lng)=>{const s=Math.sin(lat*Math.PI/180),n=TS*Math.pow(2,SZ);return{x:(lng+180)/360*n,y:(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n}};
 const mpp=lat=>156543.03392*Math.cos(lat*Math.PI/180)/Math.pow(2,SZ);
+const polyA=P=>{let a=0;for(let j=0;j<P.length;j++){const p=P[j],q=P[(j+1)%P.length];a+=p.x*q.y-q.x*p.y}return Math.abs(a)/2};
+/* lê o contorno: retângulo, L ou formato livre (em metros) */
+const ladosM=()=>{const m=mpp(satD.lat);return satPts.map((p,j)=>{const q=satPts[(j+1)%satPts.length];return Math.hypot(p.x-q.x,p.y-q.y)*m})};
+function satAnalisa(){
+ const m=mpp(satD.lat);let P=satPts.map(p=>({x:p.x*m,y:p.y*m}));
+ /* tira cantos quase alinhados (pontos soltos no meio de um lado) */
+ for(let it=0;it<20&&P.length>3;it++){const n0=P.length;let rm=-1;for(let j=0;j<n0;j++){const a=P[(j-1+n0)%n0],b=P[j],c=P[(j+1)%n0];const t1=Math.atan2(b.y-a.y,b.x-a.x),t2=Math.atan2(c.y-b.y,c.x-b.x);let dt=Math.abs(t2-t1)*180/Math.PI;if(dt>180)dt=360-dt;if(dt<8||Math.hypot(b.x-a.x,b.y-a.y)<0.15){rm=j;break}}if(rm<0)break;P.splice(rm,1)}
+ const n=P.length,A=polyA(P),d=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y),lados=P.map((p,j)=>d(p,P[(j+1)%n]));
+ if(n===4){const s1=(lados[0]+lados[2])/2,s2=(lados[1]+lados[3])/2;return{k:'ret',A,lados,comp:Math.max(s1,s2),larg:Math.min(s1,s2)}}
+ let jm=0;lados.forEach((l,j)=>{if(l>lados[jm])jm=j});
+ const q=P[(jm+1)%n],th=Math.atan2(q.y-P[jm].y,q.x-P[jm].x),c=Math.cos(-th),s=Math.sin(-th);
+ const Q=P.map(p=>({x:p.x*c-p.y*s,y:p.x*s+p.y*c}));
+ const xs=Q.map(p=>p.x),ys=Q.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),X=x1-x0,Y=y1-y0;
+ const orto=Q.every((p,j)=>{const r=Q[(j+1)%n],a=Math.abs(Math.atan2(r.y-p.y,r.x-p.x)*180/Math.PI)%90;return a<12||a>78});
+ if(n===6&&orto){
+  const tol=Math.max(0.35,0.06*Math.min(X,Y)),cs=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+  const falta=cs.filter(([cx,cy])=>!Q.some(p=>Math.hypot(p.x-cx,p.y-cy)<tol));
+  const dent=Q.filter(p=>p.x>x0+tol&&p.x<x1-tol&&p.y>y0+tol&&p.y<y1-tol);
+  if(falta.length===1&&dent.length===1){
+   const nx=Math.abs(dent[0].x-falta[0][0]),ny=Math.abs(dent[0].y-falta[0][1]);
+   const a={comp:X,larg:Y-ny,ala:X-nx,av:ny},b={comp:Y,larg:X-nx,ala:Y-ny,av:nx},r=a.comp*a.larg>=b.comp*b.larg?a:b;
+   return{k:'L',A,lados,comp:r.comp,larg:r.larg,ala:r.ala,av:r.av}}}
+ return{k:'livre',A,lados,comp:X,larg:A/X,n}}
+function satTxt(a){
+ return a.k==='ret'?`Retângulo ${f(a.comp)} × ${f(a.larg)} m`:a.k==='L'?`Em L: corpo ${f(a.comp)} × ${f(a.larg)} m + ala ${f(a.ala)} × ${f(a.av)} m`:
+  `Formato livre (${a.n} cantos): calculado como retângulo equivalente ${f(a.comp)} × ${f(a.larg)} m`}
 function satDraw(){
  const svg=$('satSvg');if(!svg||!satPts)return;
- svg.querySelector('polygon').setAttribute('points',satPts.map(p=>p.x+','+p.y).join(' '));
- svg.querySelectorAll('circle').forEach((c,j)=>{c.setAttribute('cx',satPts[j].x);c.setAttribute('cy',satPts[j].y)});
- const m=mpp(satD.lat);let a=0;for(let j=0;j<4;j++){const p=satPts[j],q=satPts[(j+1)%4];a+=p.x*q.y-q.x*p.y}a=Math.abs(a)/2*m*m;
- const d=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y)*m,s1=(d(satPts[0],satPts[1])+d(satPts[2],satPts[3]))/2,s2=(d(satPts[1],satPts[2])+d(satPts[3],satPts[0]))/2;
- satD.L=Math.max(s1,s2);satD.W=Math.min(s1,s2);satD.A=a;
- $('satArea').innerHTML=`Contorno marcado: <b>${f(satD.L)} × ${f(satD.W)} m</b> · projeção <b>${f(a,1)} m²</b>. Detectado pelo Google: ${f(satD.areaProjecao||0,1)} m² · imagem de ${satD.dataImagem?String(satD.dataImagem.month).padStart(2,'0')+'/'+satD.dataImagem.year:'data desconhecida'}.`;
+ const n=satPts.length,R=Math.max(8,Math.min(40,(matchMedia('(pointer:coarse)').matches?16:11)/satSc)),fs=Math.max(10,13/satSc);
+ const a=satAnalisa(),LD=ladosM();satD.an=a;
+ let h=`<polygon points="${satPts.map(p=>p.x+','+p.y).join(' ')}" fill="rgba(200,16,46,.18)" stroke="#c8102e" stroke-width="${Math.max(2,2.5/satSc)}"/>`;
+ satPts.forEach((p,j)=>{const q=satPts[(j+1)%n],mx=(p.x+q.x)/2,my=(p.y+q.y)/2;
+  h+=`<text x="${mx}" y="${my-R*1.2}" font-size="${fs}" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="${fs/4}" paint-order="stroke" font-family="Inter,Arial,sans-serif" font-weight="700" pointer-events="none">${f(LD[j])} m</text>`;
+  h+=`<circle class="mid" r="${R*0.62}" cx="${mx}" cy="${my}" data-m="${j}"><title>Arraste para criar um canto</title></circle>`});
+ satPts.forEach((p,j)=>{h+=`<circle class="hd${j===satSel?' sel':''}" r="${R}" cx="${p.x}" cy="${p.y}" data-j="${j}"/>`});
+ svg.innerHTML=h;
+ $('satDel').disabled=!(satSel>=0&&n>3);
+ $('satArea').innerHTML=`<b>${esc(satTxt(a))}</b> · projeção <b>${f(a.A,1)} m²</b>. Detectado pelo Google: ${f(satD.areaProjecao||0,1)} m² · imagem de ${satD.dataImagem?String(satD.dataImagem.month).padStart(2,'0')+'/'+satD.dataImagem.year:'data desconhecida'}.`+
+  (a.k==='livre'?'<br><b>Atenção:</b> formato fora de retângulo ou L. A área sai certa, mas cumeeiras, espigões e rufos ficam aproximados. Para telhado em L, deixe 6 cantos em ângulo reto.':'');
 }
-function satFit(){const box=$('mapa');satSc=box.clientWidth/768;$('mapIn').style.transform=`scale(${satSc})`;
- const r=Math.max(8,Math.min(40,(matchMedia('(pointer:coarse)').matches?16:11)/satSc));$('mapa').querySelectorAll('circle').forEach(c=>c.setAttribute('r',r))}
+function satFit(){const box=$('mapa');satSc=box.clientWidth/satV.s;$('mapIn').style.transform=`scale(${satSc}) translate(${-satV.x}px,${-satV.y}px)`;satDraw()}
+function satView(cx,cy,sz){const s=Math.max(90,Math.min(768,sz));satV={s,x:Math.max(0,Math.min(768-s,cx-s/2)),y:Math.max(0,Math.min(768-s,cy-s/2))};satFit()}
+function satAuto(){const xs=satPts.map(p=>p.x),ys=satPts.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);satView((x0+x1)/2,(y0+y1)/2,Math.max(x1-x0,y1-y0)*1.9)}
+const satZ=k=>satView(satV.x+satV.s/2,satV.y+satV.s/2,satV.s*k);
 function satFull(on){const b=$('satRes');b.classList.toggle('satfull',on);document.body.classList.toggle('nosc',on);$('satBig').textContent=on?'Fechar mapa ampliado':'Ampliar mapa';$('satBig').setAttribute('aria-pressed',on);satFit()}
 function satShow(){
  const c=satD.centroEdificio||{latitude:satD.lat,longitude:satD.lng},cp=wpx(c.latitude,c.longitude);
- const tx=Math.floor(cp.x/TS)-1,ty=Math.floor(cp.y/TS)-1;satOrg={x:tx*TS,y:ty*TS};
- let h='';for(let j=0;j<3;j++)for(let k=0;k<3;k++)h+=`<img alt="" draggable="false" style="left:${k*TS}px;top:${j*TS}px" src="${SAT}/tile?z=${SZ}&x=${tx+k}&y=${ty+j}">`;
+ const tx=Math.floor(cp.x/TS)-1,ty=Math.floor(cp.y/TS)-1;satOrg={x:tx*TS,y:ty*TS};satTiles=[];
+ let h='';for(let j=0;j<3;j++)for(let k=0;k<3;k++){const u=`${SAT}/tile?z=${SZ}&x=${tx+k}&y=${ty+j}`;satTiles.push({u,x:k*TS,y:j*TS});h+=`<img alt="" draggable="false" style="left:${k*TS}px;top:${j*TS}px" src="${u}">`}
  let pts;const bb=satD.caixa;
  if(bb&&bb.sw&&bb.ne){const a=wpx(bb.ne.latitude,bb.sw.longitude),b2=wpx(bb.sw.latitude,bb.ne.longitude);pts=[{x:a.x,y:a.y},{x:b2.x,y:a.y},{x:b2.x,y:b2.y},{x:a.x,y:b2.y}]}
  else{const r=10/mpp(satD.lat);pts=[{x:cp.x-r,y:cp.y-r},{x:cp.x+r,y:cp.y-r},{x:cp.x+r,y:cp.y+r},{x:cp.x-r,y:cp.y+r}]}
- satPts0=pts.map(p=>({x:p.x-satOrg.x,y:p.y-satOrg.y}));satPts=satPts0.map(p=>({...p}));
- h+=`<svg id="satSvg" viewBox="0 0 768 768"><polygon points="" fill="rgba(200,16,46,.18)" stroke="#c8102e" stroke-width="3"/>${[0,1,2,3].map(j=>`<circle class="hd" r="11" data-j="${j}"/>`).join('')}</svg>`;
- $('mapIn').innerHTML=h;$('satRes').hidden=false;satFit();satDraw();
+ satPts0=pts.map(p=>({x:p.x-satOrg.x,y:p.y-satOrg.y}));satPts=satPts0.map(p=>({...p}));satSel=-1;
+ h+=`<svg id="satSvg" viewBox="0 0 768 768"></svg>`;
+ $('mapIn').innerHTML=h;$('satRes').hidden=false;satAuto();
 }
-let drag=null;
-$('mapa').addEventListener('pointerdown',e=>{const c=e.target.closest('circle');if(!c)return;drag=+c.dataset.j;$('mapa').setPointerCapture(e.pointerId);e.preventDefault()});
-$('mapa').addEventListener('pointermove',e=>{if(drag==null)return;const r=$('mapa').getBoundingClientRect();satPts[drag]={x:Math.max(0,Math.min(768,(e.clientX-r.left)/satSc)),y:Math.max(0,Math.min(768,(e.clientY-r.top)/satSc))};satDraw()});
-const endDrag=()=>{drag=null};$('mapa').addEventListener('pointerup',endDrag);$('mapa').addEventListener('pointercancel',endDrag);
+let drag=null,pan=null;
+$('zIn').addEventListener('click',()=>satZ(1/1.4));$('zOut').addEventListener('click',()=>satZ(1.4));
+$('mapa').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const c=e.target.closest('circle');
+ if(!c){if(!satPts)return;pan={x:e.clientX,y:e.clientY,vx:satV.x,vy:satV.y};$('mapa').setPointerCapture(e.pointerId);e.preventDefault();return}
+ if(c.dataset.m!=null){const j=+c.dataset.m,p=satPts[j],q=satPts[(j+1)%satPts.length];satPts.splice(j+1,0,{x:(p.x+q.x)/2,y:(p.y+q.y)/2});drag=j+1}else drag=+c.dataset.j;
+ satSel=drag;$('mapa').setPointerCapture(e.pointerId);e.preventDefault();satDraw()});
+$('mapa').addEventListener('pointermove',e=>{
+ if(pan){const s=satV.s;satV.x=Math.max(0,Math.min(768-s,pan.vx-(e.clientX-pan.x)/satSc));satV.y=Math.max(0,Math.min(768-s,pan.vy-(e.clientY-pan.y)/satSc));satFit();return}
+ if(drag==null)return;const r=$('mapa').getBoundingClientRect();satPts[drag]={x:Math.max(0,Math.min(768,satV.x+(e.clientX-r.left)/satSc)),y:Math.max(0,Math.min(768,satV.y+(e.clientY-r.top)/satSc))};satDraw()});
+const endDrag=()=>{drag=null;pan=null};$('mapa').addEventListener('pointerup',endDrag);$('mapa').addEventListener('pointercancel',endDrag);
+$('satDel').addEventListener('click',()=>{if(satSel<0||satPts.length<=3)return;satPts.splice(satSel,1);satSel=-1;satDraw()});
+$('satL').addEventListener('click',()=>{if(!satPts0)return;const [p0,p1,p2,p3]=satPts0,u={x:(p2.x-p1.x)/2,y:(p2.y-p1.y)/2},v={x:(p3.x-p2.x)/2,y:(p3.y-p2.y)/2};
+ satPts=[p0,p1,{x:p1.x+u.x,y:p1.y+u.y},{x:p1.x+u.x+v.x,y:p1.y+u.y+v.y},{x:p2.x+v.x,y:p2.y+v.y},p3].map(p=>({...p}));satSel=-1;satDraw();
+ msg('Contorno em L criado: arraste os 6 cantos até as quinas do telhado.')});
 window.addEventListener('resize',()=>{if(!$('satRes').hidden)satFit()});
 $('satGo').addEventListener('click',async()=>{
  const e=$('satEnd').value.trim()||$('local').value.trim();if(!e){$('satMsg').textContent='Digite o endereço da obra.';return}
@@ -954,9 +1023,36 @@ $('satGo').addEventListener('click',async()=>{
  $('satGo').disabled=false});
 $('satBig').addEventListener('click',()=>satFull(!$('satRes').classList.contains('satfull')));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('satRes').classList.contains('satfull'))satFull(false)});
-$('satReset').addEventListener('click',()=>{if(satPts0){satPts=satPts0.map(p=>({...p}));satDraw()}});
-$('satUse').addEventListener('click',()=>{if(!satD||!satD.L)return;satFull(false);fmt='casa';$('medTipo').value='contorno';$('comp').value=Math.round(satD.L*100)/100;$('larg').value=Math.round(satD.W*100)/100;$('hCum').value='';render();
- msg('Medidas do satélite aplicadas: '+f(satD.L)+' × '+f(satD.W)+' m (contorno com beiral). Agora confira o tipo de telhado e a inclinação.');$('seg').scrollIntoView({behavior:'smooth',block:'center'})});
+$('satReset').addEventListener('click',()=>{if(satPts0){satPts=satPts0.map(p=>({...p}));satSel=-1;satDraw()}});
+/* imagem do satélite para a proposta */
+const ldImg=u=>new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=u});
+async function satFoto(a){
+ const LD=ladosM(),ims=await Promise.all(satTiles.map(t=>ldImg(t.u)));
+ const xs=satPts.map(p=>p.x),ys=satPts.map(p=>p.y),mg=40;
+ let x0=Math.max(0,Math.min(...xs)-mg),y0=Math.max(0,Math.min(...ys)-mg),x1=Math.min(768,Math.max(...xs)+mg),y1=Math.min(768,Math.max(...ys)+mg);
+ const W=x1-x0,H=y1-y0,k=Math.min(4,900/Math.max(W,H)),cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);
+ const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.scale(k,k);g.translate(-x0,-y0);
+ ims.forEach((im,j)=>g.drawImage(im,satTiles[j].x,satTiles[j].y,TS,TS));
+ g.beginPath();satPts.forEach((p,j)=>j?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.fillStyle='rgba(200,16,46,.16)';g.fill();g.lineWidth=3/k*1.6;g.strokeStyle='#c8102e';g.stroke();
+ const fs=15/k*1.4;g.font=`700 ${fs}px Arial`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ satPts.forEach((p,j)=>{const q=satPts[(j+1)%satPts.length],t=f(LD[j])+' m';g.lineWidth=fs/3;g.strokeStyle='#000';g.strokeText(t,(p.x+q.x)/2,(p.y+q.y)/2);g.fillStyle='#fff';g.fillText(t,(p.x+q.x)/2,(p.y+q.y)/2)});
+ g.setTransform(1,0,0,1,0,0);g.font='12px Arial';g.textAlign='right';g.textBaseline='bottom';g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.strokeText('Imagens © Google',cv.width-6,cv.height-4);g.fillText('Imagens © Google',cv.width-6,cv.height-4);
+ return cv.toDataURL('image/jpeg',.82)}
+function satPrev(){const on=!!(satImg&&satImg.img);$('satPv').hidden=!on;if(on){$('satPvImg').src=satImg.img;$('satPvTxt').textContent=satImg.txt}}
+function satClear(){satImg=null;try{localStorage.removeItem('shingleSat')}catch(e){}satPrev()}
+$('satRm').addEventListener('click',()=>{satClear();msg('Imagem do satélite removida da proposta.')});
+$('satUse').addEventListener('click',async()=>{if(!satD||!satD.an)return;const a=satD.an,b=num('beiral');satFull(false);
+ fmt='casa';$('medTipo').value='contorno';$('comp').value=Math.round(a.comp*100)/100;$('larg').value=Math.round(a.larg*100)/100;$('hCum').value='';
+ let aviso='';
+ if(a.k==='L'&&a.ala-2*b>0.3){$('lOn').checked=true;$('lw').value=Math.round((a.ala-2*b)*100)/100;$('lp').value=Math.round(a.av*100)/100;$('lx').value=0}
+ else{$('lOn').checked=false;if(a.k==='L')aviso=' A ala ficou estreita demais para o modelo em L: usei o retângulo equivalente.'}
+ render();
+ const dt=satD.dataImagem?String(satD.dataImagem.month).padStart(2,'0')+'/'+satD.dataImagem.year:'';
+ const txt=`${satTxt(a)} · projeção ${f(a.A,1)} m² (contorno com beiral)${dt?' · imagem de '+dt:''}`;
+ msg('Medidas do satélite aplicadas: '+satTxt(a)+'.'+aviso+' Agora confira o tipo de telhado e a inclinação.');$('seg').scrollIntoView({behavior:'smooth',block:'center'});
+ try{satImg={img:await satFoto(a),txt,end:satD.endereco||''};try{localStorage.setItem('shingleSat',JSON.stringify(satImg))}catch(e){}satPrev()}catch(e){satImg=null;satPrev()}});
+satPrev();
+$('opSug').addEventListener('click',()=>{const o=orc(D,mats(D).R);if(!(o.tot>0)){msg('Preencha os preços primeiro para calcular o valor da opção Padrão.');return}$('op1v').value=Math.round(o.tot*.9/100)*100;$('op3v').value=Math.round(o.tot*1.2/100)*100;render();msg('Valores sugeridos. Ajuste conforme o custo real de cada opção.')});
 
 renderFotos();render();renderHist();
 const blobDl={save:async({filename,data})=>{const b=new Blob([data],{type:/\.html$/.test(filename)?'text/html':/\.svg$/.test(filename)?'image/svg+xml':'application/dxf'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
