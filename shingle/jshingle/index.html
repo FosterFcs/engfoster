@@ -1201,7 +1201,7 @@ $('bLink').addEventListener('click',async()=>{
  $('bLink').disabled=true;msg('Gerando o link da proposta…');
  try{const r=await fetch(PROP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({html:report(D,true),meta})});const j=await r.json();
   if(!j.ok)throw new Error(j.erro||'erro');
-  h.link={id:j.id,chave:j.chave,link:j.link,criado:Date.now()};h.opsV=ops?ops.map(x=>({n:x.n,v:x.v})):null;delete h.totAc;h.views=0;h.ultima=null;h.aceite=null;if(h.status==='Rascunho')h.status='Enviado';saveH();renderHist();
+  h.link={id:j.id,chave:j.chave,link:'https://proposta.engfoster.com.br/p/'+j.id,criado:Date.now()};h.opsV=ops?ops.map(x=>({n:x.n,v:x.v})):null;delete h.totAc;h.views=0;h.ultima=null;h.aceite=null;if(h.status==='Rascunho')h.status='Enviado';saveH();renderHist();
   msg('Link criado. Envie ao cliente pelo botão do WhatsApp.'+(meta.zap?'':' Preencha "Seu WhatsApp" para receber o aviso de aceite.'));$('linkBox').scrollIntoView({behavior:'smooth',block:'center'})}
  catch(e){msg('Não foi possível gerar o link: '+(e.message==='Failed to fetch'?'sem conexão.':e.message))}
  $('bLink').disabled=false});
