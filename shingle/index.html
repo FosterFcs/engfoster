@@ -86,6 +86,8 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 34px
 .mg b{font:800 22px Archivo,sans-serif;white-space:nowrap}.mg.ok{border-color:#2f8a5b;background:light-dark(#e9f6ef,#13261c)}.mg.warn{border-color:var(--warn);background:light-dark(#fdf4e3,#2a2212)}.mg.bad{border-color:var(--bad);background:light-dark(#fdeceb,#2c1514)}
 .inc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 14px}.inc .chk{margin-top:10px;font-weight:500}
 #dtab td,#dtab th{text-align:right;padding:7px 6px}#dtab td:first-child,#dtab th:first-child{text-align:left}#dtab tr.cur td{background:light-dark(#fbeee7,#2a1d17);font-weight:700}
+.funil{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.funil div{border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:92px}.funil b{display:block;font-size:20px}.funil span{font-size:12px;color:var(--mute)}.funil .acts{margin:0;border:0;padding:0;align-items:center}
+.hi .on{display:block;margin-top:3px;font-size:13px;color:var(--ink)}.hi .late{color:#c8102e;font-weight:700}.hi .ok2{color:#1f7a44;font-weight:700}.hi input[type=date]{min-height:38px;width:auto;padding:4px 6px}
 .hl{display:grid;gap:8px;margin-top:10px}.hi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .hi b{font-size:15px}.hi span{font-size:13px;color:var(--mute)}.hi .a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.hi select{min-height:38px;padding:4px 8px;width:auto}.hi button{min-height:38px;padding:4px 10px;font-size:14px}
 .hi.cur{border-color:var(--cu);box-shadow:inset 4px 0 0 var(--cu)}
@@ -95,7 +97,10 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 34px
 .mapa img{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none}
 .mapa svg{position:absolute;left:0;top:0;width:768px;height:768px}
 .mapa .hd{fill:#fff;stroke:#c8102e;stroke-width:3;cursor:grab}.mapa .hd.sel{fill:#ffd400}.mapa .mid{fill:#c8102e;stroke:#fff;stroke-width:2;cursor:copy;opacity:.85}
-.satpv[hidden]{display:none}.mapa .zm{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:6px;z-index:2}.mapa .zm button{width:40px;height:40px;border-radius:8px;border:0;background:#fff;color:#111;font:700 22px Inter,Arial,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}.mapa{cursor:move}
+.satpv[hidden]{display:none}
+.ed{position:fixed;inset:0;z-index:1000;background:#111;color:#fff;display:flex;flex-direction:column;padding:10px 12px;gap:8px;overflow:auto}.ed[hidden]{display:none}.ed .chips2 button[aria-pressed=true]{background:#c8102e;color:#fff;border-color:#c8102e}.edwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}#edCv{max-width:100%;max-height:calc(100vh - 230px);touch-action:none;cursor:crosshair;border-radius:6px;background:#222}.ed .hint{color:#ddd;margin:0}.ed .acts{justify-content:center}
+.antdep{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.antdep figure{margin:0}.antdep img{width:100%;border-radius:8px;border:1px solid var(--line)}.antdep figcaption{font-size:13px;color:var(--mut,#5d6168)}
+.ft .bt{display:flex;gap:6px;flex-wrap:wrap}.ft .mk2{font-size:12px;color:#c8102e;font-weight:700}.mapa .zm{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:6px;z-index:2}.mapa .zm button{width:40px;height:40px;border-radius:8px;border:0;background:#fff;color:#111;font:700 22px Inter,Arial,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}.mapa{cursor:move}
 .satpv{display:flex;gap:12px;align-items:flex-start;margin-top:10px}.satpv img{width:140px;border-radius:8px;border:1px solid var(--line)}
 .ops{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ops>div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.ops h4{margin:0 0 4px;font-size:14px}@media(max-width:720px){.ops{grid-template-columns:1fr}}
 .satfull{position:fixed;inset:0;z-index:999;background:#111;padding:10px 12px;display:flex;flex-direction:column;align-items:center;overflow:auto}
@@ -126,6 +131,7 @@ body.nosc{overflow:hidden}
   <div class="row">
    <div><label for="nProp">Nº da proposta</label><input id="nProp" type="text" value="SHG-2026-01"></div>
    <div><label for="cliTel">WhatsApp do cliente</label><input id="cliTel" type="text" inputmode="tel" placeholder="(11) 90000-0000"></div>
+   <div><label for="zapAc">Seu WhatsApp (recebe o aviso de aceite)</label><input id="zapAc" type="text" inputmode="tel" value="(24) 99209-6103" placeholder="(11) 90000-0000"></div>
   </div>
   <label for="local">Endereço da obra</label>
   <input id="local" type="text" placeholder="Rua, número, bairro, cidade">
@@ -309,24 +315,51 @@ body.nosc{overflow:hidden}
    <div class="acts">
     <button class="btn pri" id="bRel" type="button" hidden>Proposta para o cliente</button>
     <button class="btn" id="bPdf" type="button">Abrir proposta para imprimir / PDF</button>
+    <button class="btn pri" id="bLink" type="button">Gerar link da proposta online</button>
     <button class="btn" id="bZap" type="button">Enviar resumo no WhatsApp</button>
     <button class="btn" id="bRelI" type="button" hidden>Relatório interno (com material)</button>
     <button class="btn" id="bDxf" type="button" hidden>Baixar DXF (AutoCAD)</button>
     <button class="btn" id="bSvg" type="button" hidden>Baixar planta (SVG)</button>
     <button class="btn" id="bCopy" type="button">Copiar lista (uso interno)</button>
    </div>
+   <div class="box" id="linkBox" hidden>
+    <p class="hint">Link da proposta online: o cliente abre no celular, vê tudo e toca em <b>Aceitar proposta</b>. Você recebe o aviso no WhatsApp e acompanha em "Orçamentos salvos" se ele já abriu.</p>
+    <input id="linkUrl" type="text" readonly aria-label="Link da proposta online">
+    <div class="acts"><button class="btn pri" id="lZap" type="button">Enviar link ao cliente no WhatsApp</button><button class="btn" id="lCopy" type="button">Copiar link</button><button class="btn" id="lVer" type="button">Ver como o cliente vê</button></div>
+    <p class="hint" id="linkSt" role="status"></p>
+   </div>
    <div class="msg" id="msg" role="status"></div>
   </section>
 
   <section class="panel" id="fotoSec" aria-label="Fotos da reforma">
    <h2>Fotos da vistoria</h2>
-   <p class="hint">Anexe fotos do telhado atual e escreva uma legenda em cada uma. Elas entram no relatório.</p>
+   <p class="hint">Anexe fotos do telhado atual e escreva uma legenda em cada uma. Use "Anotar foto" para marcar com setas e círculos onde está o problema. Elas entram no relatório.</p>
    <label class="drop" id="drop">
     <input id="fIn" type="file" accept="image/*" multiple>
     <b>Adicionar fotos</b><span class="hint">Toque para escolher ou arraste as imagens aqui</span>
    </label>
    <div class="fotos" id="fotos"></div>
   </section>
+
+  <section class="panel" id="corSec" aria-label="Simulação de cor">
+   <h2>Simulação de cor do telhado</h2>
+   <p class="hint">Tire uma foto da casa de frente, marque a área do telhado e veja como fica em cada cor. A imagem entra na proposta como ilustração, ao lado da foto original.</p>
+   <label class="drop"><input id="corIn" type="file" accept="image/*"><b>Escolher foto da casa</b><span class="hint">Foto de frente, com o telhado bem visível</span></label>
+   <div id="corRes" hidden>
+    <div class="antdep"><figure><img id="corAntes" alt="Foto original da casa"><figcaption>Antes</figcaption></figure><figure><img id="corDepois" alt="Simulação de cor do telhado"><figcaption>Simulação</figcaption></figure></div>
+    <p class="hint" id="corTxt"></p>
+    <label class="chk"><input id="corInc" type="checkbox" checked> Incluir a simulação na proposta</label>
+    <div class="acts"><button class="btn pri" id="corEd" type="button">Marcar telhado e escolher a cor</button><button class="btn" id="corTroca" type="button">Trocar foto</button><button class="btn" id="corRm" type="button">Remover</button></div>
+   </div>
+  </section>
+
+  <div class="ed" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edT">
+   <b id="edT" style="font-size:17px"></b>
+   <div class="chips2" id="edTools"></div>
+   <p class="hint" id="edMsg" role="status"></p>
+   <div class="edwrap"><canvas id="edCv"></canvas></div>
+   <div class="acts"><button class="btn pri" id="edOk" type="button">Salvar</button><button class="btn" id="edUndo" type="button">Desfazer</button><button class="btn" id="edNo" type="button">Cancelar</button></div>
+  </div>
 
   <section class="panel" aria-label="Lista de material">
    <div class="planhead"><h2>Lista de material <span class="tag">uso interno</span></h2><button class="btn" id="bHide" type="button" aria-pressed="false">Ocultar lista</button></div>
@@ -411,6 +444,7 @@ body.nosc{overflow:hidden}
   <section class="panel" id="histSec" aria-label="Orçamentos salvos">
    <div class="planhead"><h2>Orçamentos salvos</h2><div class="acts" style="margin:0"><button class="btn pri" id="hSave" type="button">Salvar este orçamento</button><button class="btn" id="hNew" type="button">Novo orçamento</button></div></div>
    <p class="hint">Ficam guardados neste aparelho, com status. As fotos não entram no salvamento: baixe a proposta para guardá-las.</p>
+   <div class="funil" id="hFunil"></div>
    <div class="hl" id="hList"></div>
   </section>
 
@@ -419,6 +453,9 @@ body.nosc{overflow:hidden}
    <details><summary>Como medir o telhado?</summary><p>Meça o comprimento e a largura da casa (de parede a parede) e o beiral. A calculadora soma o beiral e corrige a área pela inclinação. Se não souber a inclinação, use 30% (cerca de 17°), que é comum em shingle.</p></details>
    <details><summary>A medição pelo satélite é exata?</summary><p>A área vista de cima costuma acertar com poucos por cento de diferença, mas o Google pode juntar ao telhado abrigos, garagens ou árvores. Por isso você sempre confere e ajusta o contorno. A inclinação e o número de águas não vêm do satélite: informe pelo tipo de telha ou pela altura da cumeeira. Confirme as medidas na vistoria antes de comprar.</p></details>
    <details><summary>E telhado em L ou com recortes?</summary><p>No mapa, toque em "Formato em L" e leve os 6 cantos às quinas do telhado: a calculadora monta a casa em L com a água-furtada certa. Para outros formatos, arraste as bolinhas vermelhas do meio das linhas para criar mais cantos. A área sai certa, mas cumeeiras e rufos ficam aproximados.</p></details>
+   <details><summary>Como funciona a proposta online com aceite?</summary><p>Toque em "Gerar link da proposta online" e envie o link ao cliente pelo WhatsApp. Ele abre no celular, vê a proposta completa e toca em "Aceitar proposta", com o nome e a opção escolhida. Você recebe a mensagem de aceite no WhatsApp informado em "Seu WhatsApp". Em "Orçamentos salvos" aparece se o cliente já abriu, quantas vezes e quando aceitou. O link vale por 180 dias e mostra só a proposta do cliente, nunca os seus custos.</p></details>
+   <details><summary>Como marco o problema nas fotos?</summary><p>Na seção Fotos da vistoria (aparece quando é reforma), toque em "Anotar foto" e desenhe setas, círculos ou traço livre em vermelho, amarelo ou branco. A foto anotada entra no relatório; "Tirar anotações" volta à original.</p></details>
+   <details><summary>Como mostro a cor da telha na casa do cliente?</summary><p>Em "Simulação de cor do telhado", escolha uma foto da casa de frente, toque nos cantos do telhado e em "Fechar área", e escolha a cor. A proposta mostra o antes e a simulação lado a lado, como imagem ilustrativa.</p></details>
    <details><summary>Como ofereço 3 opções ao cliente?</summary><p>No Orçamento, marque "Oferecer 3 opções". A opção do meio usa o valor calculado; nas outras, digite o preço, por exemplo com outra linha de telha ou com calhas e forro. A proposta mostra as 3 lado a lado, com a do meio como recomendada, e o cliente marca a escolhida na assinatura.</p></details>
    <details><summary>Qual a inclinação mínima do shingle?</summary><p>Depende da linha da telha, mas costuma ficar perto de 16,7% (cerca de 9,5°). Abaixo disso a calculadora avisa em vermelho e não se deve instalar shingle. Siga sempre o manual do fabricante.</p></details>
    <details><summary>Por que a quantidade de telhas tem perda?</summary><p>Os recortes em espigões, águas-furtadas e beirais geram sobras. A calculadora usa 10% em telhados simples e 15% a 20% em 4 águas, domos e pirâmides. Você pode ajustar em "Parâmetros do fabricante".</p></details>
@@ -441,8 +478,8 @@ body.nosc{overflow:hidden}
 <script>
 {
 const $=id=>document.getElementById(id);
-const IDS=['qN','linha','kgT','iMin','moM2','moRet','desl','bdi','ent','prod','valid','chB','chC','chH','chBf','dmD','dmF','dmV','dmAb','ptW','ptH','ptP','piN','piS','piH','obra','medTipo','comp','larg','beiral','incl','hCum','af','lw','lp','lx','telAnt','madeira','obs','m2pac','perda','m2osb','m2sub','mcum','kgm2','nProp','cliTel','local','imp','art','mMin','pCli','fMat','fMo','fOut','fDesc','cond','op1n','op1d','op1v','op2n','op2d','op3n','op3d','op3v'];
-const CKS=['lOn','vent','refOn','chEmp','dmPort','dmCap','fornOn','inc_ret','inc_desc','inc_cac','inc_mad','inc_rufo','inc_calha','inc_forro','inc_pint','inc_art','satInc','opOn'];
+const IDS=['qN','linha','kgT','iMin','moM2','moRet','desl','bdi','ent','prod','valid','chB','chC','chH','chBf','dmD','dmF','dmV','dmAb','ptW','ptH','ptP','piN','piS','piH','obra','medTipo','comp','larg','beiral','incl','hCum','af','lw','lp','lx','telAnt','madeira','obs','m2pac','perda','m2osb','m2sub','mcum','kgm2','nProp','cliTel','local','imp','art','mMin','pCli','fMat','fMo','fOut','fDesc','cond','op1n','op1d','op1v','op2n','op2d','op3n','op3d','op3v','zapAc'];
+const CKS=['lOn','vent','refOn','chEmp','dmPort','dmCap','fornOn','inc_ret','inc_desc','inc_cac','inc_mad','inc_rufo','inc_calha','inc_forro','inc_pint','inc_art','satInc','opOn','corInc'];
 const ck=id=>$(id).checked;
 let fmt='casa',tipo='4',D=null,downloads=null,fotos=[];
 let MK={};try{MK=JSON.parse(localStorage.getItem('shingleMarca')||'{}')||{}}catch(e){MK={}}
@@ -738,7 +775,7 @@ function mats(d){
 }
 
 function renderFotos(){
- $('fotos').innerHTML=fotos.map((p,j)=>`<div class="ft"><img src="${esc(p.src)}" alt="Foto ${j+1}"><div class="in"><span class="n">Foto ${j+1}</span><input type="text" data-i="${j}" value="${esc(p.cap||'')}" placeholder="Legenda: o que aparece na foto" aria-label="Legenda da foto ${j+1}"><button type="button" data-del="${j}">Remover foto</button></div></div>`).join('');
+ $('fotos').innerHTML=fotos.map((p,j)=>`<div class="ft"><img src="${esc(p.src)}" alt="Foto ${j+1}"><div class="in"><span class="n">Foto ${j+1}</span><input type="text" data-i="${j}" value="${esc(p.cap||'')}" placeholder="Legenda: o que aparece na foto" aria-label="Legenda da foto ${j+1}"><div class="bt"><button type="button" data-ann="${j}">${p.orig?'Editar anotações':'Anotar foto'}</button>${p.orig?`<button type="button" data-unann="${j}">Tirar anotações</button>`:''}<button type="button" data-del="${j}">Remover foto</button></div></div></div>`).join('');
 }
 
 function render(){
@@ -810,7 +847,7 @@ dr.addEventListener('dragover',e=>{e.preventDefault();dr.classList.add('on')});
 dr.addEventListener('dragleave',()=>dr.classList.remove('on'));
 dr.addEventListener('drop',e=>{e.preventDefault();dr.classList.remove('on');addFiles(e.dataTransfer.files)});
 $('fotos').addEventListener('input',e=>{const j=e.target.dataset.i;if(j!=null&&fotos[j]){fotos[j].cap=e.target.value;saveF()}});
-$('fotos').addEventListener('click',e=>{const j=e.target.dataset.del;if(j!=null){fotos.splice(+j,1);saveF();renderFotos();msg('Foto removida.')}});
+$('fotos').addEventListener('click',e=>{const j=e.target.dataset.del,u=e.target.dataset.unann;if(u!=null&&fotos[u]&&fotos[u].orig){fotos[u].src=fotos[u].orig;delete fotos[u].orig;saveF();renderFotos();msg('Anotações removidas.')}if(j!=null){fotos.splice(+j,1);saveF();renderFotos();msg('Foto removida.')}});
 
 // relatório
 function escopo(d){
@@ -852,7 +889,7 @@ function opcoes(o){if(!$('opOn').checked||!(o.tot>0))return null;
  return L.length>1?L:null}
 function report(d,cli){
  const {R}=mats(d),ref=$('refOn').checked,obra=$('obra').value.trim()||'Obra',hoje=new Date().toLocaleDateString('pt-BR'),dl2=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
- const o=orc(d,R),ops=opcoes(o),sat=satImg&&satImg.img&&$('satInc').checked?satImg:null,cg=carga(d),nP=$('nProp').value.trim(),loc=$('local').value.trim(),cond=$('cond').value.trim();
+ const cs=corSim&&corSim.img&&$('corInc').checked?corSim:null,o=orc(d,R),ops=opcoes(o),sat=satImg&&satImg.img&&$('satInc').checked?satImg:null,cg=carga(d),nP=$('nProp').value.trim(),loc=$('local').value.trim(),cond=$('cond').value.trim();
  const rows=cli?'':R.map(r=>`<tr><td>${esc(r[0])}</td><td class="q">${esc(r[1])}</td><td>${esc(r[2])}</td><td class="b">${esc(r[3])}</td></tr>`).join('');
  let n=0;const H=t=>`<h2>${++n}. ${esc(t)}</h2>`;
  const refHtml=()=>ref?`${H('Vistoria do telhado existente')}<p><b>Telhado existente:</b> ${esc($('telAnt').value)}<br><b>Madeiramento:</b> ${esc($('madeira').selectedOptions[0].textContent)}</p>${$('obs').value.trim()?`<p><b>Observações:</b><br>${esc($('obs').value.trim()).replace(/\n/g,'<br>')}</p>`:''}`+
@@ -861,7 +898,7 @@ function report(d,cli){
  const head=mkNome()?`<div class="hd">${MK.logo?`<img src="${esc(MK.logo)}" alt="">`:''}<div><b>${esc(mkNome())}</b><span>${esc((MK.cont||'').trim())}</span></div></div>`:
   `<div class="lt"><div class="mk">F</div><div class="br"><b>FOSTER</b><span>ENGENHARIA &amp; CONSTRUÇÃO</span></div><div class="ct">${FOSTER_CT}</div></div>`;
  const pag=`Entrada de ${f(num('ent'),0)}% na aprovação (${brl(o.ent)}) e saldo na conclusão (${brl(o.sal)})`;
- const corpo=cli?`${sat?H('Medição por satélite')+`<figure class="sat"><img src="${esc(sat.img)}" alt="Vista de satélite do telhado com o contorno medido"><figcaption>${esc(sat.txt)}. Imagens © Google. Medidas conferidas em vistoria antes da compra.</figcaption></figure>`:''}${H('Planta de cobertura')}${svgStr(d,true,cli)}${refHtml()}${H('Escopo dos serviços')}<ul>${escopo(d).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${H('Não incluso')}<ul>${naoInc(d).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`+
+ const corpo=cli?`${sat?H('Medição por satélite')+`<figure class="sat"><img src="${esc(sat.img)}" alt="Vista de satélite do telhado com o contorno medido"><figcaption>${esc(sat.txt)}. Imagens © Google. Medidas conferidas em vistoria antes da compra.</figcaption></figure>`:''}${H('Planta de cobertura')}${svgStr(d,true,cli)}${refHtml()}${cs?H('Simulação de cor (ilustrativa)')+`<div class="g"><figure><img src="${esc(cs.orig)}" alt=""><figcaption><b>Antes</b></figcaption></figure><figure><img src="${esc(cs.img)}" alt=""><figcaption><b>Simulação:</b> ${esc(cs.nome)}</figcaption></figure></div><p class="s">Imagem ilustrativa. A cor real varia conforme o fabricante, a linha da telha e a luz do dia: confira na amostra antes de escolher.</p>`:''}${H('Escopo dos serviços')}<ul>${escopo(d).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${H('Não incluso')}<ul>${naoInc(d).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`+
   (o.tot>0?`${H('Investimento e condições')}${ops?`<div class="op3">${ops.map(x=>`<div class="${x.rec?'rec':''}">${x.rec?'<i>Recomendada</i>':''}<b>${esc(x.n)}</b><span>${esc(x.d)}</span><strong>${esc(brl(x.v))}</strong><small>Entrada ${esc(brl(x.v*num('ent')/100))}</small></div>`).join('')}</div><p class="s">O escopo descrito acima corresponde à opção ${esc(ops.find(x=>x.rec).n)}. As demais opções alteram apenas o que está indicado em cada uma.</p>`:`<div class="vl"><b>${esc(brl(o.tot))}</b><span>Valor global — materiais e mão de obra</span></div>`}<ul><li>Pagamento: ${esc(ops?`entrada de ${f(num('ent'),0)}% na aprovação e saldo na conclusão`:pag)}.</li><li>Prazo estimado de execução: ${o.dias} dias úteis, contado da liberação da obra.</li><li>Validade da proposta: ${o.val} dias.</li>${cond?cond.split(/\n+/).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join(''):''}</ul>`:`${H('Investimento')}<p>Valores constam na proposta comercial.</p>`)+
   `<p class="s">${esc(cg.txt.replace(/<[^>]+>/g,''))}</p><p class="al">Antes de executar qualquer serviço, consulte um responsável técnico habilitado.</p>
   <div class="sg"><div><p>${esc(mkNome()?'':'Santana de Parnaíba, ')}${esc(dl2)}.</p><div class="ln"></div><p><b>${esc(assinatura())}</b></p></div><div><p>De acordo${ops?' — opção escolhida: '+ops.map(x=>'( ) '+esc(x.n)).join('  '):''}:</p><div class="ln"></div><p><b>${esc(obra)}</b> · Contratante · Data: ___/___/______</p></div></div>`
@@ -912,22 +949,30 @@ let hist=[];try{hist=JSON.parse(localStorage.getItem('shingleHist')||'[]')||[]}c
 let curId=null;
 const saveH=()=>{try{localStorage.setItem('shingleHist',JSON.stringify(hist));return true}catch(e){return false}};
 const snap=()=>{const s={tipo,fmt};IDS.forEach(k=>s[k]=$(k).value);CKS.forEach(k=>s[k]=$(k).checked);return s};
-const ST=['Rascunho','Enviado','Aprovado','Perdido'];
+const ST=['Rascunho','Enviado','Aberto','Aprovado','Perdido'];
+const dtBr=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const hojeISO=()=>new Date().toISOString().slice(0,10);
 function renderHist(){
- $('hList').innerHTML=hist.length?hist.map(h=>`<div class="hi${h.id===curId?' cur':''}"><div><b>${esc(h.nome)}</b><br><span>${esc(h.nP||'sem nº')} · ${esc(h.data)} · ${esc(f(h.area||0,1))} m² · ${esc(brl(h.tot||0))}</span></div><div class="a"><select data-st="${esc(h.id)}" aria-label="Status de ${esc(h.nome)}">${ST.map(x=>`<option${x===h.status?' selected':''}>${x}</option>`).join('')}</select><button class="btn" type="button" data-op="${esc(h.id)}">Abrir</button><button class="btn" type="button" data-rm="${esc(h.id)}">Excluir</button></div></div>`).join(''):'<p class="hint">Nenhum orçamento salvo ainda.</p>';
+ const n=k=>hist.filter(h=>h.status===k).length,ap=hist.filter(h=>h.status==='Aprovado'),env=hist.filter(h=>h.status!=='Rascunho').length;
+ const atras=hist.filter(h=>h.ret&&h.ret<hojeISO()&&!['Aprovado','Perdido'].includes(h.status)).length;
+ $('hFunil').innerHTML=hist.length?ST.map(k=>`<div><b>${n(k)}</b><span>${k}</span></div>`).join('')+`<div><b>${env?Math.round(ap.length/env*100):0}%</b><span>aprovação</span></div><div><b style="font-size:16px">${esc(brl(ap.reduce((a,h)=>a+(h.totAc||h.tot||0),0)))}</b><span>aprovado</span></div>`+(atras?`<div style="border-color:#c8102e"><b style="color:#c8102e">${atras}</b><span>retorno atrasado</span></div>`:'')+(hist.some(h=>h.link)?`<div class="acts"><button class="btn" type="button" id="hSync">Atualizar status online</button></div>`:''):'';
+ $('hList').innerHTML=hist.length?hist.map(h=>{const L=h.link,on=L?(h.aceite?`<span class="on ok2">✅ Aceita por ${esc(h.aceite.nome)} em ${esc(dtBr(h.aceite.data))}${h.aceite.opcao?' · opção '+esc(h.aceite.opcao):''}${h.totAc?' · '+esc(brl(h.totAc)):''}</span>`:`<span class="on">🔗 Link enviado · ${h.views?`aberta ${h.views}× · última vez ${esc(dtBr(h.ultima))}`:'ainda não aberta'}</span>`):'';
+  const late=h.ret&&h.ret<hojeISO()&&!['Aprovado','Perdido'].includes(h.status);
+  return `<div class="hi${h.id===curId?' cur':''}"><div><b>${esc(h.nome)}</b><br><span>${esc(h.nP||'sem nº')} · ${esc(h.data)} · ${esc(f(h.area||0,1))} m² · ${esc(brl(h.tot||0))}</span>${on}${late?'<span class="on late">⏰ Retorno atrasado: fale com o cliente</span>':''}</div><div class="a"><select data-st="${esc(h.id)}" aria-label="Status de ${esc(h.nome)}">${ST.map(x=>`<option${x===h.status?' selected':''}>${x}</option>`).join('')}</select><label class="hint" style="margin:0">Retorno <input type="date" data-ret="${esc(h.id)}" value="${esc(h.ret||'')}" aria-label="Data de retorno de ${esc(h.nome)}"></label><button class="btn" type="button" data-op="${esc(h.id)}">Abrir</button><button class="btn" type="button" data-rm="${esc(h.id)}">Excluir</button></div></div>`}).join(''):'<p class="hint">Nenhum orçamento salvo ainda.</p>';
+ if(typeof linkShow==='function'&&$('linkBox'))linkShow();
 }
 $('hSave').addEventListener('click',()=>{if(!D||!D.ok)return;const o=orc(D,mats(D).R),h={id:curId||String(Date.now()),nome:$('obra').value.trim()||'Obra sem nome',nP:$('nProp').value.trim(),data:new Date().toLocaleDateString('pt-BR'),area:D.area,tot:o.tot,s:snap()};
- const i=hist.findIndex(x=>x.id===h.id);if(i>=0){h.status=hist[i].status;hist[i]=h}else{h.status='Rascunho';hist.unshift(h)}curId=h.id;
+ const i=hist.findIndex(x=>x.id===h.id);if(i>=0){['status','link','views','ultima','aceite','ret'].forEach(k=>{if(hist[i][k]!=null)h[k]=hist[i][k]});hist[i]=h}else{h.status='Rascunho';hist.unshift(h)}curId=h.id;
  msg(saveH()?'Orçamento salvo.':'Não foi possível salvar: memória do navegador cheia.');renderHist()});
 $('hNew').addEventListener('click',()=>{curId=null;const y=new Date().getFullYear(),nums=hist.map(h=>+((h.nP||'').match(/(\d+)$/)||[0,0])[1]).concat([+(($('nProp').value.match(/(\d+)$/)||[0,0])[1])]);
- $('obra').value='';$('local').value='';$('cliTel').value='';$('pCli').value='';$('obs').value='';$('nProp').value='SHG-'+y+'-'+String(Math.max(0,...nums)+1).padStart(2,'0');$('op1v').value='';$('op3v').value='';satClear();render();renderHist();msg('Novo orçamento iniciado. As fotos anteriores continuam na tela: remova as que não forem desta obra.');$('obra').focus()});
+ $('obra').value='';$('local').value='';$('cliTel').value='';$('pCli').value='';$('obs').value='';$('nProp').value='SHG-'+y+'-'+String(Math.max(0,...nums)+1).padStart(2,'0');$('op1v').value='';$('op3v').value='';satClear();corSim=null;saveCor();renderCor();render();renderHist();msg('Novo orçamento iniciado. As fotos anteriores continuam na tela: remova as que não forem desta obra.');$('obra').focus()});
 $('hList').addEventListener('click',e=>{const op=e.target.dataset.op,rm=e.target.dataset.rm;
  if(op){const h=hist.find(x=>x.id===op);if(!h)return;IDS.forEach(k=>{if(h.s[k]!=null)$(k).value=h.s[k]});CKS.forEach(k=>{if(h.s[k]!=null)$(k).checked=h.s[k]});if(h.s.tipo)tipo=h.s.tipo;if(h.s.fmt)fmt=h.s.fmt;curId=h.id;render();renderHist();msg('Orçamento "'+h.nome+'" aberto.');window.scrollTo({top:0,behavior:'smooth'})}
  if(rm){const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar?';setTimeout(()=>{if(b.isConnected){b.dataset.c='';b.textContent='Excluir'}},3000);return}hist=hist.filter(x=>x.id!==rm);if(curId===rm)curId=null;saveH();renderHist();msg('Orçamento excluído.')}});
-$('hList').addEventListener('change',e=>{const id=e.target.dataset.st;if(!id)return;const h=hist.find(x=>x.id===id);if(h){h.status=e.target.value;saveH()}});
+$('hList').addEventListener('change',e=>{const id=e.target.dataset.st,rt=e.target.dataset.ret;if(rt){const h=hist.find(x=>x.id===rt);if(h){h.ret=e.target.value;saveH();renderHist()}return}if(!id)return;const h=hist.find(x=>x.id===id);if(h){h.status=e.target.value;saveH();renderHist()}});
 
 /* backup */
-const BK=['shingleCalc3','shinglePrecos','shingleHist','shingleMarca','shingleFotos','shingleSat'];
+const BK=['shingleCalc3','shinglePrecos','shingleHist','shingleMarca','shingleFotos','shingleSat','shingleCor'];
 $('bkOut').addEventListener('click',()=>{const o={app:'calculadora-shingle',v:1,data:new Date().toISOString()};BK.forEach(k=>{try{o[k]=localStorage.getItem(k)}catch(e){}});dl('backup-calculadora-shingle-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(o))});
 $('bkIn').addEventListener('change',e=>{const fl=e.target.files&&e.target.files[0];e.target.value='';if(!fl)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.app!=='calculadora-shingle')throw 0;BK.forEach(k=>{if(o[k]!=null)localStorage.setItem(k,o[k])});msg('Backup importado. Recarregando…');setTimeout(()=>location.reload(),800)}catch(x){msg('Arquivo de backup inválido.')}};r.readAsText(fl)});
 
@@ -1053,6 +1098,119 @@ $('satUse').addEventListener('click',async()=>{if(!satD||!satD.an)return;const a
  try{satImg={img:await satFoto(a),txt,end:satD.endereco||''};try{localStorage.setItem('shingleSat',JSON.stringify(satImg))}catch(e){}satPrev()}catch(e){satImg=null;satPrev()}});
 satPrev();
 $('opSug').addEventListener('click',()=>{const o=orc(D,mats(D).R);if(!(o.tot>0)){msg('Preencha os preços primeiro para calcular o valor da opção Padrão.');return}$('op1v').value=Math.round(o.tot*.9/100)*100;$('op3v').value=Math.round(o.tot*1.2/100)*100;render();msg('Valores sugeridos. Ajuste conforme o custo real de cada opção.')});
+
+/* ---------- editor de imagem: anotações nas fotos e simulação de cor ---------- */
+const CORES_T=[['Preto','#24262b'],['Cinza ardósia','#5a6067'],['Cinza claro','#8f949a'],['Marrom café','#4d3a2c'],['Terracota','#8a4b2f'],['Verde musgo','#4f5a3e'],['Azul petróleo','#2f4a57'],['Vermelho colonial','#7a2d25'],['Areia','#a89479']];
+const ED={on:false};
+const edCv=()=>$('edCv'),edG=()=>edCv().getContext('2d');
+function edOpen(o){
+ Object.assign(ED,{on:true,shapes:[],cur:null,tool:'seta',cor:'#e3172b',areas:[],aberta:[],tom:CORES_T[0]},o);
+ const im=new Image();im.onload=()=>{ED.im=im;const c=edCv();c.width=im.width;c.height=im.height;edTools();edRender()};im.src=ED.src;
+ $('edT').textContent=ED.modo==='cor'?'Simulação de cor do telhado':'Anotar foto';
+ $('edMsg').textContent=ED.modo==='cor'?'Toque nos cantos do telhado para marcar a área. Depois toque em "Fechar área". Telhado com várias partes: marque uma área de cada vez.':'Escolha a ferramenta e desenhe sobre a foto: seta, círculo ou traço livre.';
+ $('ed').hidden=false;document.body.classList.add('nosc');$('edOk').focus();
+}
+function edClose(){ED.on=false;$('ed').hidden=true;document.body.classList.remove('nosc')}
+function edTools(){
+ const b=(id,t,on)=>`<button type="button" data-ed="${id}" aria-pressed="${!!on}">${t}</button>`;
+ $('edTools').innerHTML=ED.modo==='cor'
+  ?b('fechar','Fechar área')+b('limpa','Apagar áreas')+CORES_T.map(([n,h])=>`<button type="button" data-tom="${h}" aria-pressed="${ED.tom[1]===h}"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${h};vertical-align:-2px;margin-right:5px;border:1px solid #fff8"></i>${n}</button>`).join('')
+  :b('seta','➜ Seta',ED.tool==='seta')+b('circ','◯ Círculo',ED.tool==='circ')+b('livre','✎ Livre',ED.tool==='livre')+[['#e3172b','Vermelho'],['#ffd400','Amarelo'],['#ffffff','Branco']].map(([h,n])=>`<button type="button" data-cor="${h}" aria-pressed="${ED.cor===h}"><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${h};vertical-align:-2px;margin-right:5px;border:1px solid #0006"></i>${n}</button>`).join('');
+}
+let txPat=null;
+function shingleTex(g){if(txPat)return g.createPattern(txPat,'repeat');const c=document.createElement('canvas');c.width=48;c.height=24;const q=c.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,48,24);q.strokeStyle='rgba(0,0,0,.55)';q.lineWidth=1.4;
+ q.beginPath();q.moveTo(0,11.5);q.lineTo(48,11.5);q.moveTo(0,23.5);q.lineTo(48,23.5);q.moveTo(12,0);q.lineTo(12,11.5);q.moveTo(36,0);q.lineTo(36,11.5);q.moveTo(0,12);q.lineTo(0,24);q.moveTo(24,12);q.lineTo(24,24);q.stroke();
+ for(let k=0;k<70;k++){q.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;q.fillRect(Math.random()*48,Math.random()*24,1.5,1.5)}txPat=c;return g.createPattern(c,'repeat')}
+function pintaCor(g,areas,hex,W,H){
+ const esc_=Math.max(1,Math.max(W,H)/900);
+ areas.forEach(P=>{if(P.length<3)return;g.save();g.beginPath();P.forEach((p,j)=>j?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.clip();
+  g.globalCompositeOperation='color';g.fillStyle=hex;g.fillRect(0,0,W,H);
+  g.globalCompositeOperation='multiply';g.globalAlpha=.6;g.fillRect(0,0,W,H);
+  g.globalAlpha=.35;const pt=shingleTex(g);pt.setTransform(new DOMMatrix().scale(esc_*0.6));g.fillStyle=pt;g.fillRect(0,0,W,H);g.restore()})}
+function seta(g,s,lw){const a=Math.atan2(s.y2-s.y1,s.x2-s.x1),hl=lw*4.5;g.beginPath();g.moveTo(s.x1,s.y1);g.lineTo(s.x2,s.y2);g.stroke();
+ g.beginPath();g.moveTo(s.x2,s.y2);g.lineTo(s.x2-hl*Math.cos(a-.45),s.y2-hl*Math.sin(a-.45));g.lineTo(s.x2-hl*Math.cos(a+.45),s.y2-hl*Math.sin(a+.45));g.closePath();g.fill()}
+function edDraw(g,W,H,final){
+ g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(ED.im,0,0,W,H);
+ const lw=Math.max(3,Math.max(W,H)*.006);
+ if(ED.modo==='cor'){pintaCor(g,ED.areas,ED.tom[1],W,H);if(final)return;
+  g.lineWidth=lw*.6;g.strokeStyle='#ffd400';g.fillStyle='#ffd400';
+  ED.areas.forEach(P=>{g.beginPath();P.forEach((p,j)=>j?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.stroke()});
+  if(ED.aberta.length){g.beginPath();ED.aberta.forEach((p,j)=>j?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();ED.aberta.forEach(p=>{g.beginPath();g.arc(p.x,p.y,lw*1.4,0,7);g.fill()})}
+  return}
+ g.lineCap='round';g.lineJoin='round';
+ ED.shapes.concat(ED.cur?[ED.cur]:[]).forEach(s=>{g.strokeStyle=s.cor;g.fillStyle=s.cor;g.lineWidth=lw;g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=lw;
+  if(s.t==='seta')seta(g,s,lw);
+  else if(s.t==='circ'){g.beginPath();g.ellipse((s.x1+s.x2)/2,(s.y1+s.y2)/2,Math.abs(s.x2-s.x1)/2+1,Math.abs(s.y2-s.y1)/2+1,0,0,7);g.stroke()}
+  else{g.beginPath();s.p.forEach((p,j)=>j?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke()}
+  g.shadowBlur=0})}
+function edRender(){if(ED.im)edDraw(edG(),edCv().width,edCv().height,false)}
+const edPt=e=>{const c=edCv(),r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}};
+$('edCv').addEventListener('pointerdown',e=>{if(!ED.on)return;const p=edPt(e);e.preventDefault();
+ if(ED.modo==='cor'){ED.aberta.push(p);edRender();return}
+ edCv().setPointerCapture(e.pointerId);ED.cur=ED.tool==='livre'?{t:'livre',cor:ED.cor,p:[p]}:{t:ED.tool,cor:ED.cor,x1:p.x,y1:p.y,x2:p.x,y2:p.y}});
+$('edCv').addEventListener('pointermove',e=>{if(!ED.cur)return;const p=edPt(e);if(ED.cur.t==='livre')ED.cur.p.push(p);else{ED.cur.x2=p.x;ED.cur.y2=p.y}edRender()});
+const edUp=()=>{if(!ED.cur)return;const s=ED.cur;ED.cur=null;if(s.t==='livre'?s.p.length>1:Math.hypot(s.x2-s.x1,s.y2-s.y1)>6)ED.shapes.push(s);edRender()};
+$('edCv').addEventListener('pointerup',edUp);$('edCv').addEventListener('pointercancel',edUp);
+$('edTools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ed==='fechar'){if(ED.aberta.length>=3){ED.areas.push(ED.aberta);ED.aberta=[];$('edMsg').textContent='Área marcada. Escolha a cor ou marque outra parte do telhado.'}else $('edMsg').textContent='Marque pelo menos 3 cantos antes de fechar a área.'}
+ else if(b.dataset.ed==='limpa'){ED.areas=[];ED.aberta=[]}
+ else if(b.dataset.ed)ED.tool=b.dataset.ed;
+ if(b.dataset.cor)ED.cor=b.dataset.cor;
+ if(b.dataset.tom)ED.tom=CORES_T.find(x=>x[1]===b.dataset.tom);
+ edTools();edRender()});
+$('edUndo').addEventListener('click',()=>{if(ED.modo==='cor'){if(ED.aberta.length)ED.aberta.pop();else ED.areas.pop()}else ED.shapes.pop();edRender()});
+$('edNo').addEventListener('click',edClose);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ED.on)edClose()});
+$('edOk').addEventListener('click',()=>{
+ if(ED.modo==='cor'&&ED.aberta.length>=3){ED.areas.push(ED.aberta);ED.aberta=[]}
+ if(ED.modo==='cor'&&!ED.areas.length){$('edMsg').textContent='Marque a área do telhado antes de salvar.';return}
+ const c=document.createElement('canvas');c.width=edCv().width;c.height=edCv().height;edDraw(c.getContext('2d'),c.width,c.height,true);
+ const url=c.toDataURL('image/jpeg',.82);ED.done&&ED.done(url,ED);edClose()});
+/* anotar foto da vistoria */
+$('fotos').addEventListener('click',e=>{const j=e.target.dataset.ann;if(j==null||!fotos[j])return;const p=fotos[+j];
+ edOpen({modo:'ann',src:p.orig||p.src,done:(url,st)=>{if(!p.orig)p.orig=p.src;p.src=url;p.marks=st.shapes.length;saveF()||msg('Memória cheia: baixe o relatório para não perder as fotos.');renderFotos();msg('Anotações salvas na foto '+(+j+1)+'.')}})});
+/* simulação de cor */
+let corSim=null;try{corSim=JSON.parse(localStorage.getItem('shingleCor')||'null')}catch(e){corSim=null}
+const saveCor=()=>{try{if(corSim)localStorage.setItem('shingleCor',JSON.stringify(corSim));else localStorage.removeItem('shingleCor');return true}catch(e){return false}};
+function renderCor(){const on=!!(corSim&&corSim.orig);$('corRes').hidden=!on;
+ if(on){$('corAntes').src=corSim.orig;$('corDepois').src=corSim.img||corSim.orig;$('corTxt').textContent=corSim.img?'Cor simulada: '+corSim.nome+'.':'Foto carregada. Toque em "Marcar telhado e escolher a cor".'}}
+function corEditar(){if(!corSim)return;edOpen({modo:'cor',src:corSim.orig,areas:(corSim.areas||[]).map(P=>P.map(p=>({...p}))),tom:CORES_T.find(x=>x[0]===corSim.nome)||CORES_T[0],
+ done:(url,st)=>{corSim.img=url;corSim.nome=st.tom[0];corSim.areas=st.areas;if(!saveCor())msg('Imagem grande demais para guardar neste navegador.');renderCor();msg('Simulação salva: '+st.tom[0]+'. Ela entra na proposta como imagem ilustrativa.')}})}
+$('corIn').addEventListener('change',async e=>{const fl=e.target.files&&e.target.files[0];e.target.value='';if(!fl)return;try{corSim={orig:await loadImg(fl),areas:[],img:null,nome:''};saveCor();renderCor();corEditar()}catch(x){msg('Não foi possível abrir a foto.')}});
+$('corEd').addEventListener('click',corEditar);
+$('corTroca').addEventListener('click',()=>$('corIn').click());
+$('corRm').addEventListener('click',()=>{corSim=null;saveCor();renderCor();msg('Simulação de cor removida.')});
+renderCor();
+
+/* proposta online com aceite */
+const PROP=SAT+'/p';
+const soDig=v=>String(v||'').replace(/\D/g,''),zapN=t=>t?(t.length<=11?'55'+t:t):'';
+function linkShow(){const h=hist.find(x=>x.id===curId),L=h&&h.link;$('linkBox').hidden=!L;if(!L)return;$('linkUrl').value=L.link;
+ $('linkSt').textContent=h.aceite?`✅ Aceita por ${h.aceite.nome} em ${dtBr(h.aceite.data)}${h.aceite.opcao?' · opção '+h.aceite.opcao:''}.`:h.views?`O cliente abriu ${h.views}× · última vez ${dtBr(h.ultima)}.`:'Link criado em '+dtBr(L.criado)+'. O cliente ainda não abriu.';
+ $('bLink').textContent='Gerar novo link (proposta atualizada)'}
+$('bLink').addEventListener('click',async()=>{
+ if(!D||!D.ok)return;const o=orc(D,mats(D).R);if(!(o.tot>0)){msg('Preencha os preços do orçamento antes de gerar o link: o cliente precisa ver o valor para aceitar.');return}
+ $('hSave').click();const h=hist.find(x=>x.id===curId);if(!h){msg('Não foi possível salvar o orçamento neste aparelho.');return}
+ const ops=opcoes(o),meta={obra:$('obra').value.trim(),nP:$('nProp').value.trim(),zap:soDig($('zapAc').value),ops:ops?ops.map(x=>x.n):[],rec:ops?ops.find(x=>x.rec).n:'',val:num('valid')||15,marca:mkNome()||'Foster'};
+ $('bLink').disabled=true;msg('Gerando o link da proposta…');
+ try{const r=await fetch(PROP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({html:report(D,true),meta})});const j=await r.json();
+  if(!j.ok)throw new Error(j.erro||'erro');
+  h.link={id:j.id,chave:j.chave,link:j.link,criado:Date.now()};h.opsV=ops?ops.map(x=>({n:x.n,v:x.v})):null;delete h.totAc;h.views=0;h.ultima=null;h.aceite=null;if(h.status==='Rascunho')h.status='Enviado';saveH();renderHist();
+  msg('Link criado. Envie ao cliente pelo botão do WhatsApp.'+(meta.zap?'':' Preencha "Seu WhatsApp" para receber o aviso de aceite.'));$('linkBox').scrollIntoView({behavior:'smooth',block:'center'})}
+ catch(e){msg('Não foi possível gerar o link: '+(e.message==='Failed to fetch'?'sem conexão.':e.message))}
+ $('bLink').disabled=false});
+$('lCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('linkUrl').value);msg('Link copiado.')}catch(e){$('linkUrl').select();msg('Selecione e copie o link.')}});
+$('lVer').addEventListener('click',()=>{const h=hist.find(x=>x.id===curId);if(h&&h.link)abrir(h.link.link+'?k='+h.link.chave)});
+$('lZap').addEventListener('click',()=>{const h=hist.find(x=>x.id===curId);if(!h||!h.link)return;const nP=$('nProp').value.trim(),ob=$('obra').value.trim();
+ const t=`Olá! Segue a proposta do telhado${ob?' — '+ob:''}${nP?' (nº '+nP+')':''}.\n\nAbra pelo link, confira a planta, o escopo e os valores. Se estiver de acordo, é só tocar em *Aceitar proposta* no final da página:\n${h.link.link}\n\nFico à disposição para qualquer dúvida!\n\n${assinatura()}`;
+ abrir('https://wa.me/'+zapN(soDig($('cliTel').value))+'?text='+encodeURIComponent(t));msg('Abrindo o WhatsApp com o link da proposta.')});
+async function hSync(silencioso){const L=hist.filter(h=>h.link).slice(0,40);if(!L.length)return;const novos=[];
+ await Promise.all(L.map(async h=>{try{const j=await (await fetch(`${PROP}/${h.link.id}/status?k=${h.link.chave}`)).json();if(!j.ok)return;
+  h.views=j.views;h.ultima=j.ultima;if(j.aceite&&!h.aceite)novos.push(h.nome);h.aceite=j.aceite;if(j.aceite&&j.aceite.opcao&&h.opsV){const x=h.opsV.find(y=>y.n===j.aceite.opcao);if(x)h.totAc=x.v}
+  if(j.aceite)h.status='Aprovado';else if(j.views>0&&['Rascunho','Enviado'].includes(h.status))h.status='Aberto'}catch(e){}}));
+ saveH();renderHist();if(novos.length)msg('🎉 Proposta aceita: '+novos.join(', ')+'!');else if(!silencioso)msg('Status atualizado.')}
+$('hFunil').addEventListener('click',e=>{if(e.target.id==='hSync')hSync(false)});
+setTimeout(()=>hSync(true),1500);
 
 renderFotos();render();renderHist();
 const blobDl={save:async({filename,data})=>{const b=new Blob([data],{type:/\.html$/.test(filename)?'text/html':/\.svg$/.test(filename)?'image/svg+xml':'application/dxf'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
