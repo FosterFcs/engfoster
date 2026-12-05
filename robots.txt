@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /redes/
+Disallow: /shingle/jshingle/
 
 Sitemap: https://engfoster.com.br/sitemap.xml
