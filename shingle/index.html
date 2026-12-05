@@ -89,7 +89,14 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 34px
 .hl{display:grid;gap:8px;margin-top:10px}.hi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .hi b{font-size:15px}.hi span{font-size:13px;color:var(--mute)}.hi .a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.hi select{min-height:38px;padding:4px 8px;width:auto}.hi button{min-height:38px;padding:4px 10px;font-size:14px}
 .hi.cur{border-color:var(--cu);box-shadow:inset 4px 0 0 var(--cu)}
-.faq details{margin-top:8px;padding-top:6px}.faq p{margin:4px 0 8px;font-size:15px}
+.faq details{margin-top:8px;padding-top:6px}
+.mapa{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:#222;margin-top:10px;touch-action:none}
+.mapa .in{position:absolute;left:0;top:0;width:768px;height:768px;transform-origin:0 0}
+.mapa img{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none}
+.mapa svg{position:absolute;left:0;top:0;width:768px;height:768px}
+.mapa .hd{fill:#fff;stroke:#c8102e;stroke-width:3;cursor:grab}
+.mapa .cr{position:absolute;right:6px;bottom:4px;font:11px Inter,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips2 button{font:600 13px Inter,sans-serif;min-height:36px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 12px;cursor:pointer}.faq p{margin:4px 0 8px;font-size:15px}
 @media(max-width:600px){.hi{grid-template-columns:minmax(0,1fr)}.hi .a{justify-content:flex-start}}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.right{order:-1}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font:500 12px Inter,sans-serif}.stack td:empty{display:none}tr.ref td:first-child{border-left:0;padding-left:8em}}
@@ -136,21 +143,44 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 34px
   </select>
 
   <div id="casaBox">
+  <details id="satBox" class="box" style="margin-top:12px">
+   <summary>Medir pelo endereço (satélite)</summary>
+   <p class="hint">Digite o endereço: a imagem de satélite aparece com o contorno do telhado detectado. Arraste os cantos vermelhos para cobrir <b>só o telhado do serviço</b> (sem abrigos, garagens ou edículas).</p>
+   <label for="satEnd">Endereço da obra</label>
+   <input id="satEnd" type="text" placeholder="Rua, número, bairro, cidade">
+   <div class="acts"><button class="btn pri" id="satGo" type="button">Buscar no satélite</button></div>
+   <p class="hint" id="satMsg" role="status"></p>
+   <div id="satRes" hidden>
+    <div class="mapa" id="mapa"><div class="in" id="mapIn"></div><span class="cr">Imagens © Google</span></div>
+    <p class="hint" id="satArea"></p>
+    <div class="acts"><button class="btn pri" id="satUse" type="button">Usar esta medida</button><button class="btn" id="satReset" type="button">Voltar ao contorno detectado</button></div>
+   </div>
+  </details>
   <label>Tipo de telhado</label>
   <div class="seg" id="seg">
    <button type="button" data-t="1">1 água</button>
    <button type="button" data-t="2">2 águas</button>
    <button type="button" data-t="4">4 águas</button>
   </div>
+  <label for="medTipo">As medidas abaixo são</label>
+  <select id="medTipo">
+   <option value="casa">Da casa (parede a parede): somar o beiral</option>
+   <option value="contorno">Do contorno do telhado (já com o beiral)</option>
+  </select>
   <div class="row">
-   <div><label for="comp">Comprimento da casa (m)</label><input id="comp" type="number" step="0.01" min="0" value="10"></div>
-   <div><label for="larg">Largura da casa (m)</label><input id="larg" type="number" step="0.01" min="0" value="7"></div>
+   <div><label for="comp" id="compLbl">Comprimento da casa (m)</label><input id="comp" type="number" step="0.01" min="0" value="10"></div>
+   <div><label for="larg" id="largLbl">Largura da casa (m)</label><input id="larg" type="number" step="0.01" min="0" value="7"></div>
   </div>
   <div class="row">
    <div><label for="beiral">Beiral (m)</label><input id="beiral" type="number" step="0.05" min="0" value="0.5"></div>
    <div><label for="incl">Inclinação (%)</label><input id="incl" type="number" step="1" min="0" value="30"></div>
   </div>
   <p class="hint" id="inclMsg"></p>
+  <div class="row">
+   <div><label for="hCum">Altura da cumeeira acima do beiral (m)</label><input id="hCum" type="number" step="0.05" min="0" placeholder="opcional"></div>
+   <div><label>Inclinação típica</label><div class="chips2" id="inclPre"><button type="button" data-i="15">Fibrocimento 15%</button><button type="button" data-i="30">Shingle 30%</button><button type="button" data-i="35">Cerâmica 35%</button><button type="button" data-i="10">Metálica 10%</button></div></div>
+  </div>
+  <p class="hint b" id="medMsg"></p>
 
   <label class="chk"><input id="lOn" type="checkbox"> Casa em L (tem ala para frente)</label>
   <div class="box" id="lBox">
@@ -367,6 +397,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 34px
   <section class="panel faq" id="ajuda" aria-label="Ajuda e suporte">
    <h2>Ajuda e suporte</h2>
    <details><summary>Como medir o telhado?</summary><p>Meça o comprimento e a largura da casa (de parede a parede) e o beiral. A calculadora soma o beiral e corrige a área pela inclinação. Se não souber a inclinação, use 30% (cerca de 17°), que é comum em shingle.</p></details>
+   <details><summary>A medição pelo satélite é exata?</summary><p>A área vista de cima costuma acertar com poucos por cento de diferença, mas o Google pode juntar ao telhado abrigos, garagens ou árvores. Por isso você sempre confere e ajusta o contorno. A inclinação e o número de águas não vêm do satélite: informe pelo tipo de telha ou pela altura da cumeeira. Confirme as medidas na vistoria antes de comprar.</p></details>
    <details><summary>Qual a inclinação mínima do shingle?</summary><p>Depende da linha da telha, mas costuma ficar perto de 16,7% (cerca de 9,5°). Abaixo disso a calculadora avisa em vermelho e não se deve instalar shingle. Siga sempre o manual do fabricante.</p></details>
    <details><summary>Por que a quantidade de telhas tem perda?</summary><p>Os recortes em espigões, águas-furtadas e beirais geram sobras. A calculadora usa 10% em telhados simples e 15% a 20% em 4 águas, domos e pirâmides. Você pode ajustar em "Parâmetros do fabricante".</p></details>
    <details><summary>Como uso o orçamento de um fornecedor?</summary><p>Na seção Orçamento, marque "Usar orçamento de fornecedor" e digite o material total e a mão de obra por m² que ele cobrou. A calculadora mostra o seu lucro real depois do imposto e da ART e acende um alerta se a margem ficar abaixo do mínimo. A tabela de desconto mostra quanto cobrar em cada cenário de negociação.</p></details>
@@ -388,7 +419,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 34px
 <script>
 {
 const $=id=>document.getElementById(id);
-const IDS=['qN','linha','kgT','iMin','moM2','moRet','desl','bdi','ent','prod','valid','chB','chC','chH','chBf','dmD','dmF','dmV','dmAb','ptW','ptH','ptP','piN','piS','piH','obra','comp','larg','beiral','incl','af','lw','lp','lx','telAnt','madeira','obs','m2pac','perda','m2osb','m2sub','mcum','kgm2','nProp','cliTel','local','imp','art','mMin','pCli','fMat','fMo','fOut','fDesc','cond'];
+const IDS=['qN','linha','kgT','iMin','moM2','moRet','desl','bdi','ent','prod','valid','chB','chC','chH','chBf','dmD','dmF','dmV','dmAb','ptW','ptH','ptP','piN','piS','piH','obra','medTipo','comp','larg','beiral','incl','hCum','af','lw','lp','lx','telAnt','madeira','obs','m2pac','perda','m2osb','m2sub','mcum','kgm2','nProp','cliTel','local','imp','art','mMin','pCli','fMat','fMo','fOut','fDesc','cond'];
 const CKS=['lOn','vent','refOn','chEmp','dmPort','dmCap','fornOn','inc_ret','inc_desc','inc_cac','inc_mad','inc_rufo','inc_calha','inc_forro','inc_pint','inc_art'];
 const ck=id=>$(id).checked;
 let fmt='casa',tipo='4',D=null,downloads=null,fotos=[];
@@ -414,7 +445,8 @@ const saveF=()=>{try{localStorage.setItem('shingleFotos',JSON.stringify(fotos));
 
 function geo(P){
  P=P||{};const gv=k=>P[k]!=null?P[k]:num(k),tp=P.tipo||tipo;
- const c=gv('comp'),l=gv('larg'),b=gv('beiral'),i=gv('incl')/100;
+ let c=gv('comp'),l=gv('larg');const b=gv('beiral'),i=gv('incl')/100;
+ if(P.comp==null&&$('medTipo').value==='contorno'){c=Math.max(0.1,c-2*b);l=Math.max(0.1,l-2*b)}
  const A=c+2*b,B=l+2*b,k=Math.sqrt(1+i*i),m=Math.min(A,B),M=Math.max(A,B);
  const L=[],T=[],Pg=[];
  const ln=(ly,x1,y1,x2,y2)=>L.push({ly,x1,y1,x2,y2});
@@ -690,6 +722,9 @@ function render(){
  $('ventRow').hidden=!(fmt==='casa'||fmt==='chale');
  $('lBox').hidden=!$('lOn').checked;
  const ref=$('refOn').checked;$('refBox').hidden=!ref;$('fotoSec').hidden=!ref;
+ {const ct=$('medTipo').value==='contorno',b=num('beiral'),A=ct?num('comp'):num('comp')+2*b,B=ct?num('larg'):num('larg')+2*b;
+  $('compLbl').textContent=ct?'Comprimento do contorno do telhado (m)':'Comprimento da casa (m)';$('largLbl').textContent=ct?'Largura do contorno do telhado (m)':'Largura da casa (m)';
+  const mm=$('medMsg');mm.className='hint';mm.textContent=`Projeção do telhado usada no cálculo: ${f(A)} × ${f(B)} m = ${f(A*B,1)} m²`+(ct?' (beiral já incluído nas medidas).':` (casa ${f(num('comp'))} × ${f(num('larg'))} m + ${f(b)} m de beiral em cada lado).`)}
  const i=num('incl'),im=$('inclMsg');
  const imn=num('iMin')||16.7;im.className='hint'+(i<imn?' b':i<imn*1.5?' w':'');
  im.textContent=i<imn?`Abaixo da inclinação mínima da linha escolhida (${f(imn,1)}%). Não instale shingle assim.`:
@@ -865,6 +900,54 @@ $('hList').addEventListener('change',e=>{const id=e.target.dataset.st;if(!id)ret
 const BK=['shingleCalc3','shinglePrecos','shingleHist','shingleMarca','shingleFotos'];
 $('bkOut').addEventListener('click',()=>{const o={app:'calculadora-shingle',v:1,data:new Date().toISOString()};BK.forEach(k=>{try{o[k]=localStorage.getItem(k)}catch(e){}});dl('backup-calculadora-shingle-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(o))});
 $('bkIn').addEventListener('change',e=>{const fl=e.target.files&&e.target.files[0];e.target.value='';if(!fl)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.app!=='calculadora-shingle')throw 0;BK.forEach(k=>{if(o[k]!=null)localStorage.setItem(k,o[k])});msg('Backup importado. Recarregando…');setTimeout(()=>location.reload(),800)}catch(x){msg('Arquivo de backup inválido.')}};r.readAsText(fl)});
+
+/* altura da cumeeira -> inclinação */
+const runCum=()=>{const ct=$('medTipo').value==='contorno',b=num('beiral'),A=ct?num('comp'):num('comp')+2*b,B=ct?num('larg'):num('larg')+2*b,m=Math.min(A,B);return tipo==='1'?m:m/2};
+$('hCum').addEventListener('input',()=>{const h=num('hCum'),r=runCum();if(h>0&&r>0){$('incl').value=Math.round(h/r*1000)/10;render();msg('Inclinação calculada pela altura: '+f(h/r*100,1)+'% (desnível '+f(h)+' m em '+f(r)+' m).')}});
+$('inclPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('incl').value=b.dataset.i;$('hCum').value='';render()});
+
+/* satélite */
+const SAT='https://foster-telhado.fosterconstrutora.workers.dev',SZ=20,TS=256;
+let satD=null,satPts=null,satPts0=null,satOrg=null,satSc=1;
+const wpx=(lat,lng)=>{const s=Math.sin(lat*Math.PI/180),n=TS*Math.pow(2,SZ);return{x:(lng+180)/360*n,y:(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n}};
+const mpp=lat=>156543.03392*Math.cos(lat*Math.PI/180)/Math.pow(2,SZ);
+function satDraw(){
+ const svg=$('satSvg');if(!svg||!satPts)return;
+ svg.querySelector('polygon').setAttribute('points',satPts.map(p=>p.x+','+p.y).join(' '));
+ svg.querySelectorAll('circle').forEach((c,j)=>{c.setAttribute('cx',satPts[j].x);c.setAttribute('cy',satPts[j].y)});
+ const m=mpp(satD.lat);let a=0;for(let j=0;j<4;j++){const p=satPts[j],q=satPts[(j+1)%4];a+=p.x*q.y-q.x*p.y}a=Math.abs(a)/2*m*m;
+ const d=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y)*m,s1=(d(satPts[0],satPts[1])+d(satPts[2],satPts[3]))/2,s2=(d(satPts[1],satPts[2])+d(satPts[3],satPts[0]))/2;
+ satD.L=Math.max(s1,s2);satD.W=Math.min(s1,s2);satD.A=a;
+ $('satArea').innerHTML=`Contorno marcado: <b>${f(satD.L)} × ${f(satD.W)} m</b> · projeção <b>${f(a,1)} m²</b>. Detectado pelo Google: ${f(satD.areaProjecao||0,1)} m² · imagem de ${satD.dataImagem?String(satD.dataImagem.month).padStart(2,'0')+'/'+satD.dataImagem.year:'data desconhecida'}.`;
+}
+function satFit(){const box=$('mapa');satSc=box.clientWidth/768;$('mapIn').style.transform=`scale(${satSc})`}
+function satShow(){
+ const c=satD.centroEdificio||{latitude:satD.lat,longitude:satD.lng},cp=wpx(c.latitude,c.longitude);
+ const tx=Math.floor(cp.x/TS)-1,ty=Math.floor(cp.y/TS)-1;satOrg={x:tx*TS,y:ty*TS};
+ let h='';for(let j=0;j<3;j++)for(let k=0;k<3;k++)h+=`<img alt="" draggable="false" style="left:${k*TS}px;top:${j*TS}px" src="${SAT}/tile?z=${SZ}&x=${tx+k}&y=${ty+j}">`;
+ let pts;const bb=satD.caixa;
+ if(bb&&bb.sw&&bb.ne){const a=wpx(bb.ne.latitude,bb.sw.longitude),b2=wpx(bb.sw.latitude,bb.ne.longitude);pts=[{x:a.x,y:a.y},{x:b2.x,y:a.y},{x:b2.x,y:b2.y},{x:a.x,y:b2.y}]}
+ else{const r=10/mpp(satD.lat);pts=[{x:cp.x-r,y:cp.y-r},{x:cp.x+r,y:cp.y-r},{x:cp.x+r,y:cp.y+r},{x:cp.x-r,y:cp.y+r}]}
+ satPts0=pts.map(p=>({x:p.x-satOrg.x,y:p.y-satOrg.y}));satPts=satPts0.map(p=>({...p}));
+ h+=`<svg id="satSvg" viewBox="0 0 768 768"><polygon points="" fill="rgba(200,16,46,.18)" stroke="#c8102e" stroke-width="3"/>${[0,1,2,3].map(j=>`<circle class="hd" r="11" data-j="${j}"/>`).join('')}</svg>`;
+ $('mapIn').innerHTML=h;$('satRes').hidden=false;satFit();satDraw();
+}
+let drag=null;
+$('mapa').addEventListener('pointerdown',e=>{const c=e.target.closest('circle');if(!c)return;drag=+c.dataset.j;$('mapa').setPointerCapture(e.pointerId);e.preventDefault()});
+$('mapa').addEventListener('pointermove',e=>{if(drag==null)return;const r=$('mapa').getBoundingClientRect();satPts[drag]={x:Math.max(0,Math.min(768,(e.clientX-r.left)/satSc)),y:Math.max(0,Math.min(768,(e.clientY-r.top)/satSc))};satDraw()});
+const endDrag=()=>{drag=null};$('mapa').addEventListener('pointerup',endDrag);$('mapa').addEventListener('pointercancel',endDrag);
+window.addEventListener('resize',()=>{if(!$('satRes').hidden)satFit()});
+$('satGo').addEventListener('click',async()=>{
+ const e=$('satEnd').value.trim()||$('local').value.trim();if(!e){$('satMsg').textContent='Digite o endereço da obra.';return}
+ $('satMsg').textContent='Buscando no satélite…';$('satGo').disabled=true;
+ try{const r=await fetch(SAT+'/?endereco='+encodeURIComponent(e));const j=await r.json();
+  if(!j.ok){$('satMsg').textContent=(j.erro||'Não foi possível medir.')+' Meça na obra ou pela planta.';$('satRes').hidden=true}
+  else{satD=j;$('satMsg').textContent='Encontrado: '+j.endereco+'. Confira o contorno e ajuste os cantos.';if(!$('local').value.trim())$('local').value=j.endereco;satShow()}}
+ catch(x){$('satMsg').textContent='Sem conexão com o serviço de satélite. Tente de novo em instantes.'}
+ $('satGo').disabled=false});
+$('satReset').addEventListener('click',()=>{if(satPts0){satPts=satPts0.map(p=>({...p}));satDraw()}});
+$('satUse').addEventListener('click',()=>{if(!satD||!satD.L)return;fmt='casa';$('medTipo').value='contorno';$('comp').value=Math.round(satD.L*100)/100;$('larg').value=Math.round(satD.W*100)/100;$('hCum').value='';render();
+ msg('Medidas do satélite aplicadas: '+f(satD.L)+' × '+f(satD.W)+' m (contorno com beiral). Agora confira o tipo de telhado e a inclinação.');$('seg').scrollIntoView({behavior:'smooth',block:'center'})});
 
 renderFotos();render();renderHist();
 const blobDl={save:async({filename,data})=>{const b=new Blob([data],{type:/\.html$/.test(filename)?'text/html':/\.svg$/.test(filename)?'image/svg+xml':'application/dxf'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
