@@ -95,6 +95,11 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 34px
 .mapa img{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none}
 .mapa svg{position:absolute;left:0;top:0;width:768px;height:768px}
 .mapa .hd{fill:#fff;stroke:#c8102e;stroke-width:3;cursor:grab}
+.satfull{position:fixed;inset:0;z-index:999;background:#111;padding:10px 12px;display:flex;flex-direction:column;align-items:center;overflow:auto}
+.satfull .mapa{width:min(100%,calc(100vh - 150px));flex:none;margin-top:4px}
+.satfull .hint{color:#fff;text-align:center;margin:6px 0}
+.satfull .acts{justify-content:center}
+body.nosc{overflow:hidden}
 .mapa .cr{position:absolute;right:6px;bottom:4px;font:11px Inter,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips2 button{font:600 13px Inter,sans-serif;min-height:36px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 12px;cursor:pointer}.faq p{margin:4px 0 8px;font-size:15px}
 @media(max-width:600px){.hi{grid-template-columns:minmax(0,1fr)}.hi .a{justify-content:flex-start}}
@@ -153,7 +158,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 34px
    <div id="satRes" hidden>
     <div class="mapa" id="mapa"><div class="in" id="mapIn"></div><span class="cr">Imagens © Google</span></div>
     <p class="hint" id="satArea"></p>
-    <div class="acts"><button class="btn pri" id="satUse" type="button">Usar esta medida</button><button class="btn" id="satReset" type="button">Voltar ao contorno detectado</button></div>
+    <div class="acts"><button class="btn pri" id="satUse" type="button">Usar esta medida</button><button class="btn" id="satReset" type="button">Voltar ao contorno detectado</button><button class="btn" id="satBig" type="button" aria-pressed="false">Ampliar mapa</button></div>
    </div>
   </details>
   <label>Tipo de telhado</label>
@@ -920,7 +925,9 @@ function satDraw(){
  satD.L=Math.max(s1,s2);satD.W=Math.min(s1,s2);satD.A=a;
  $('satArea').innerHTML=`Contorno marcado: <b>${f(satD.L)} × ${f(satD.W)} m</b> · projeção <b>${f(a,1)} m²</b>. Detectado pelo Google: ${f(satD.areaProjecao||0,1)} m² · imagem de ${satD.dataImagem?String(satD.dataImagem.month).padStart(2,'0')+'/'+satD.dataImagem.year:'data desconhecida'}.`;
 }
-function satFit(){const box=$('mapa');satSc=box.clientWidth/768;$('mapIn').style.transform=`scale(${satSc})`}
+function satFit(){const box=$('mapa');satSc=box.clientWidth/768;$('mapIn').style.transform=`scale(${satSc})`;
+ const r=Math.max(8,Math.min(40,(matchMedia('(pointer:coarse)').matches?16:11)/satSc));$('mapa').querySelectorAll('circle').forEach(c=>c.setAttribute('r',r))}
+function satFull(on){const b=$('satRes');b.classList.toggle('satfull',on);document.body.classList.toggle('nosc',on);$('satBig').textContent=on?'Fechar mapa ampliado':'Ampliar mapa';$('satBig').setAttribute('aria-pressed',on);satFit()}
 function satShow(){
  const c=satD.centroEdificio||{latitude:satD.lat,longitude:satD.lng},cp=wpx(c.latitude,c.longitude);
  const tx=Math.floor(cp.x/TS)-1,ty=Math.floor(cp.y/TS)-1;satOrg={x:tx*TS,y:ty*TS};
@@ -945,8 +952,10 @@ $('satGo').addEventListener('click',async()=>{
   else{satD=j;$('satMsg').textContent='Encontrado: '+j.endereco+'. Confira o contorno e ajuste os cantos.';if(!$('local').value.trim())$('local').value=j.endereco;satShow()}}
  catch(x){$('satMsg').textContent='Sem conexão com o serviço de satélite. Tente de novo em instantes.'}
  $('satGo').disabled=false});
+$('satBig').addEventListener('click',()=>satFull(!$('satRes').classList.contains('satfull')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('satRes').classList.contains('satfull'))satFull(false)});
 $('satReset').addEventListener('click',()=>{if(satPts0){satPts=satPts0.map(p=>({...p}));satDraw()}});
-$('satUse').addEventListener('click',()=>{if(!satD||!satD.L)return;fmt='casa';$('medTipo').value='contorno';$('comp').value=Math.round(satD.L*100)/100;$('larg').value=Math.round(satD.W*100)/100;$('hCum').value='';render();
+$('satUse').addEventListener('click',()=>{if(!satD||!satD.L)return;satFull(false);fmt='casa';$('medTipo').value='contorno';$('comp').value=Math.round(satD.L*100)/100;$('larg').value=Math.round(satD.W*100)/100;$('hCum').value='';render();
  msg('Medidas do satélite aplicadas: '+f(satD.L)+' × '+f(satD.W)+' m (contorno com beiral). Agora confira o tipo de telhado e a inclinação.');$('seg').scrollIntoView({behavior:'smooth',block:'center'})});
 
 renderFotos();render();renderHist();
