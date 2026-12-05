@@ -82,6 +82,15 @@ tr.ref td:first-child{border-left:3px solid var(--cu);padding-left:9px}
 .ft button{font:600 13px Inter,sans-serif;min-height:36px;border:0;background:none;color:var(--bad);cursor:pointer;text-align:left;padding:0 2px}
 .n{font:700 12px Inter,sans-serif;color:var(--mute)}
 footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 34px}
+.mg{margin-top:14px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);font-size:15px}
+.mg b{font:800 22px Archivo,sans-serif;white-space:nowrap}.mg.ok{border-color:#2f8a5b;background:light-dark(#e9f6ef,#13261c)}.mg.warn{border-color:var(--warn);background:light-dark(#fdf4e3,#2a2212)}.mg.bad{border-color:var(--bad);background:light-dark(#fdeceb,#2c1514)}
+.inc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 14px}.inc .chk{margin-top:10px;font-weight:500}
+#dtab td,#dtab th{text-align:right;padding:7px 6px}#dtab td:first-child,#dtab th:first-child{text-align:left}#dtab tr.cur td{background:light-dark(#fbeee7,#2a1d17);font-weight:700}
+.hl{display:grid;gap:8px;margin-top:10px}.hi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.hi b{font-size:15px}.hi span{font-size:13px;color:var(--mute)}.hi .a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.hi select{min-height:38px;padding:4px 8px;width:auto}.hi button{min-height:38px;padding:4px 10px;font-size:14px}
+.hi.cur{border-color:var(--cu);box-shadow:inset 4px 0 0 var(--cu)}
+.faq details{margin-top:8px;padding-top:6px}.faq p{margin:4px 0 8px;font-size:15px}
+@media(max-width:600px){.hi{grid-template-columns:minmax(0,1fr)}.hi .a{justify-content:flex-start}}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.right{order:-1}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font:500 12px Inter,sans-serif}.stack td:empty{display:none}tr.ref td:first-child{border-left:0;padding-left:8em}}
 @media(prefers-reduced-motion:no-preference){#svg .dr{animation:dr .5s ease-out}@keyframes dr{from{opacity:0}to{opacity:1}}}
@@ -99,6 +108,12 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 34px
   <h2>Dados da obra</h2>
   <label for="obra">Cliente / obra</label>
   <input id="obra" type="text" value="Residência — exemplo">
+  <div class="row">
+   <div><label for="nProp">Nº da proposta</label><input id="nProp" type="text" value="SHG-2026-01"></div>
+   <div><label for="cliTel">WhatsApp do cliente</label><input id="cliTel" type="text" inputmode="tel" placeholder="(11) 90000-0000"></div>
+  </div>
+  <label for="local">Endereço da obra</label>
+  <input id="local" type="text" placeholder="Rua, número, bairro, cidade">
   <label>Formato da cobertura</label>
   <div class="seg seg4" id="fmt">
    <button type="button" data-f="casa">Casa</button>
@@ -252,7 +267,9 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 34px
    </div>
    <svg id="svg" role="img" aria-label="Planta de cobertura desenhada em escala"></svg>
    <div class="acts">
-    <button class="btn pri" id="bRel" type="button" hidden>Relatório para o cliente</button>
+    <button class="btn pri" id="bRel" type="button" hidden>Proposta para o cliente</button>
+    <button class="btn" id="bPdf" type="button">Abrir proposta para imprimir / PDF</button>
+    <button class="btn" id="bZap" type="button">Enviar resumo no WhatsApp</button>
     <button class="btn" id="bRelI" type="button" hidden>Relatório interno (com material)</button>
     <button class="btn" id="bDxf" type="button" hidden>Baixar DXF (AutoCAD)</button>
     <button class="btn" id="bSvg" type="button" hidden>Baixar planta (SVG)</button>
@@ -297,7 +314,72 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 34px
     <div><label for="prod">Produção da equipe (m²/dia)</label><input id="prod" type="number" step="1" min="1" value="25"></div>
     <div><label for="valid">Validade da proposta (dias)</label><input id="valid" type="number" step="1" min="1" value="15"></div>
    </div>
+   <h3>Imposto, ART e preço final</h3>
+   <div class="row3">
+    <div><label for="imp">Imposto sobre a nota (%)</label><input id="imp" type="number" step="0.5" min="0" max="60" value="0"></div>
+    <div><label for="art">ART e taxas técnicas (R$)</label><input id="art" type="number" step="10" min="0" value="0"></div>
+    <div><label for="mMin">Margem mínima aceitável (%)</label><input id="mMin" type="number" step="1" min="0" value="15"></div>
+    <div><label for="pCli">Preço que vou cobrar (opcional)</label><input id="pCli" type="number" step="100" min="0" value="" placeholder="calculado"></div>
+   </div>
+   <label class="chk"><input id="fornOn" type="checkbox"> Usar orçamento de fornecedor (instalador terceirizado)</label>
+   <div class="box" id="fornBox" hidden>
+    <p class="hint">Digite o que o fornecedor cobrou de você. O custo da obra passa a vir daqui; a tabela de preços acima fica só como conferência.</p>
+    <div class="row3">
+     <div><label for="fMat">Material do fornecedor (R$ total)</label><input id="fMat" type="number" step="100" min="0" value="0"></div>
+     <div><label for="fMo">Mão de obra do fornecedor (R$/m²)</label><input id="fMo" type="number" step="5" min="0" value="0"></div>
+     <div><label for="fOut">Outros do fornecedor (R$)</label><input id="fOut" type="number" step="50" min="0" value="0"></div>
+     <div><label for="fDesc">Desconto negociado (%)</label><input id="fDesc" type="number" step="1" min="0" max="90" value="0"></div>
+    </div>
+   </div>
    <table class="tot" id="otab"></table>
+   <div class="mg" id="margem" role="status"></div>
+   <div id="dBox" hidden>
+    <h3>Desconto do fornecedor × margem</h3>
+    <p class="hint">Preço para o cliente em cada cenário (com imposto e ART). A linha destacada é o desconto atual.</p>
+    <div style="overflow-x:auto"><table id="dtab"></table></div>
+   </div>
+  </section>
+
+  <section class="panel" aria-label="Escopo da proposta">
+   <h2>Escopo da proposta</h2>
+   <p class="hint">Marque o que está incluso no seu preço. O que ficar desmarcado sai como "Não incluso" na proposta, para não haver surpresa na obra.</p>
+   <div class="inc">
+    <label class="chk"><input id="inc_ret" type="checkbox" checked> Retirada do telhado antigo</label>
+    <label class="chk"><input id="inc_desc" type="checkbox" checked> Descarte do entulho</label>
+    <label class="chk"><input id="inc_cac" type="checkbox"> Caçamba e taxas</label>
+    <label class="chk"><input id="inc_mad" type="checkbox" checked> Madeiramento</label>
+    <label class="chk"><input id="inc_rufo" type="checkbox" checked> Rufos, pingadeiras e arremates</label>
+    <label class="chk"><input id="inc_calha" type="checkbox"> Calhas e condutores</label>
+    <label class="chk"><input id="inc_forro" type="checkbox"> Forro</label>
+    <label class="chk"><input id="inc_pint" type="checkbox"> Pintura</label>
+    <label class="chk"><input id="inc_art" type="checkbox" checked> ART (responsabilidade técnica)</label>
+   </div>
+   <label for="cond">Condições e observações da proposta</label>
+   <textarea id="cond" placeholder="Ex.: início em até 5 dias após a aprovação; medidas conferidas em vistoria."></textarea>
+  </section>
+
+  <section class="panel" id="histSec" aria-label="Orçamentos salvos">
+   <div class="planhead"><h2>Orçamentos salvos</h2><div class="acts" style="margin:0"><button class="btn pri" id="hSave" type="button">Salvar este orçamento</button><button class="btn" id="hNew" type="button">Novo orçamento</button></div></div>
+   <p class="hint">Ficam guardados neste aparelho, com status. As fotos não entram no salvamento: baixe a proposta para guardá-las.</p>
+   <div class="hl" id="hList"></div>
+  </section>
+
+  <section class="panel faq" id="ajuda" aria-label="Ajuda e suporte">
+   <h2>Ajuda e suporte</h2>
+   <details><summary>Como medir o telhado?</summary><p>Meça o comprimento e a largura da casa (de parede a parede) e o beiral. A calculadora soma o beiral e corrige a área pela inclinação. Se não souber a inclinação, use 30% (cerca de 17°), que é comum em shingle.</p></details>
+   <details><summary>Qual a inclinação mínima do shingle?</summary><p>Depende da linha da telha, mas costuma ficar perto de 16,7% (cerca de 9,5°). Abaixo disso a calculadora avisa em vermelho e não se deve instalar shingle. Siga sempre o manual do fabricante.</p></details>
+   <details><summary>Por que a quantidade de telhas tem perda?</summary><p>Os recortes em espigões, águas-furtadas e beirais geram sobras. A calculadora usa 10% em telhados simples e 15% a 20% em 4 águas, domos e pirâmides. Você pode ajustar em "Parâmetros do fabricante".</p></details>
+   <details><summary>Como uso o orçamento de um fornecedor?</summary><p>Na seção Orçamento, marque "Usar orçamento de fornecedor" e digite o material total e a mão de obra por m² que ele cobrou. A calculadora mostra o seu lucro real depois do imposto e da ART e acende um alerta se a margem ficar abaixo do mínimo. A tabela de desconto mostra quanto cobrar em cada cenário de negociação.</p></details>
+   <details><summary>O cliente vê os meus custos?</summary><p>Não. A proposta para o cliente mostra só a planta, o escopo, o que não está incluso, o valor total e as condições. Custos, lista de material e margem ficam no relatório interno e na tela, que você pode esconder com "Ocultar lista".</p></details>
+   <details><summary>Como gero o PDF?</summary><p>Toque em "Abrir proposta para imprimir / PDF" e, na tela que abrir, use Imprimir e escolha "Salvar como PDF". Também dá para baixar a proposta como arquivo e enviar ao cliente.</p></details>
+   <details><summary>Meus dados ficam salvos onde?</summary><p>Neste aparelho e neste navegador. Para levar para outro celular ou computador, use "Exportar backup" aqui embaixo e depois "Importar backup" no outro aparelho.</p></details>
+   <details><summary>O DXF abre no AutoCAD?</summary><p>Sim. "Baixar DXF" gera a planta de cobertura em camadas (contorno, cumeeira, espigões, águas-furtadas, cotas e carimbo), pronta para abrir no AutoCAD ou em outro programa CAD.</p></details>
+   <div class="acts">
+    <a class="btn pri" id="sup" href="https://wa.me/5524992096103?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20a%20Calculadora%20Shingle." target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Falar com o suporte no WhatsApp</a>
+    <button class="btn" id="bkOut" type="button">Exportar backup</button>
+    <label class="btn" for="bkIn" style="display:inline-flex;align-items:center;margin:0">Importar backup</label><input id="bkIn" type="file" accept="application/json,.json" style="position:absolute;width:1px;height:1px;opacity:0">
+   </div>
+   <p class="hint">Suporte Foster Tech Soluções · (24) 99209-6103 · comercial@fosterconstrucoes.com.br</p>
   </section>
  </div>
 </main>
@@ -306,13 +388,14 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 34px
 <script>
 {
 const $=id=>document.getElementById(id);
-const IDS=['qN','linha','kgT','iMin','moM2','moRet','desl','bdi','ent','prod','valid','chB','chC','chH','chBf','dmD','dmF','dmV','dmAb','ptW','ptH','ptP','piN','piS','piH','obra','comp','larg','beiral','incl','af','lw','lp','lx','telAnt','madeira','obs','m2pac','perda','m2osb','m2sub','mcum','kgm2'];
-const CKS=['lOn','vent','refOn','chEmp','dmPort','dmCap'];
+const IDS=['qN','linha','kgT','iMin','moM2','moRet','desl','bdi','ent','prod','valid','chB','chC','chH','chBf','dmD','dmF','dmV','dmAb','ptW','ptH','ptP','piN','piS','piH','obra','comp','larg','beiral','incl','af','lw','lp','lx','telAnt','madeira','obs','m2pac','perda','m2osb','m2sub','mcum','kgm2','nProp','cliTel','local','imp','art','mMin','pCli','fMat','fMo','fOut','fDesc','cond'];
+const CKS=['lOn','vent','refOn','chEmp','dmPort','dmCap','fornOn','inc_ret','inc_desc','inc_cac','inc_mad','inc_rufo','inc_calha','inc_forro','inc_pint','inc_art'];
+const ck=id=>$(id).checked;
 let fmt='casa',tipo='4',D=null,downloads=null,fotos=[];
 let MK={};try{MK=JSON.parse(localStorage.getItem('shingleMarca')||'{}')||{}}catch(e){MK={}}
 const saveMK=()=>{try{localStorage.setItem('shingleMarca',JSON.stringify(MK));return true}catch(e){return false}};
 const mkNome=()=>(MK.nome||'').trim(),mkCor=()=>/^#[0-9a-f]{6}$/i.test(MK.cor||'')?MK.cor:'#a9471f';
-const assinatura=()=>mkNome()?[(MK.resp||'').trim(),mkNome()].filter(Boolean).join(' · '):'Wilson Foster · Engenheiro Civil · Foster Tech Soluções';
+const assinatura=()=>mkNome()?[(MK.resp||'').trim(),mkNome()].filter(Boolean).join(' · '):'Wilson Foster · Engenheiro Civil · Foster Engenharia & Construção';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)&&v>=0?v:0};
 const f=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -525,9 +608,16 @@ function carga(d){
 }
 function orc(d,R){
  const items=R.map(r=>{const k=r[0].replace(/\s*\(.*$/,''),q=qn(r[1]);return{k,n:r[0],q,u:r[2],p:+precos[k]||0,ok:!isNaN(q)&&!r[4]}}).filter(x=>x.ok);
- const mat=items.reduce((a,x)=>a+x.q*x.p,0),mo=d.area*num('moM2'),ret=$('refOn').checked?d.area*num('moRet'):0,out=num('desl');
- const sub=mat+mo+ret+out,mg=sub*num('bdi')/100,tot=sub+mg,ent=tot*Math.min(100,num('ent'))/100,dias=Math.max(1,Math.ceil(d.area/(num('prod')||25)))+($('refOn').checked?Math.ceil(d.area/((num('prod')||25)*2)):0);
- return{items,mat,mo,ret,out,sub,mg,tot,ent,sal:tot-ent,dias,val:num('valid')||15};
+ const forn=ck('fornOn'),dk=1-Math.min(90,num('fDesc'))/100;
+ const mat=forn?num('fMat')*dk:items.reduce((a,x)=>a+x.q*x.p,0);
+ const mo=forn?d.area*num('fMo')*dk:d.area*num('moM2');
+ const ret=forn?num('fOut')*dk:($('refOn').checked&&ck('inc_ret')?d.area*num('moRet'):0);
+ const out=num('desl'),art=ck('inc_art')?num('art'):0,ir=Math.min(60,num('imp'))/100;
+ const custo=mat+mo+ret+out+art,pc=num('pCli');
+ const tot=pc>0?pc:custo*(1+num('bdi')/100)/(1-ir);
+ const impV=tot*ir,lucro=tot-impV-custo,lp=tot>0?lucro/tot*100:0;
+ const ent=tot*Math.min(100,num('ent'))/100,dias=Math.max(1,Math.ceil(d.area/(num('prod')||25)))+($('refOn').checked?Math.ceil(d.area/((num('prod')||25)*2)):0);
+ return{items,forn,mat,mo,ret,out,art,impV,custo,sub:custo,mg:lucro,lucro,lp,tot,ent,sal:tot-ent,dias,val:num('valid')||15};
 }
 
 const STY={COBERTURA:'stroke:var(--draw);stroke-width:2.4',PAREDE:'stroke:var(--mute);stroke-width:1;stroke-dasharray:6 4',
@@ -557,13 +647,16 @@ function dxf(d){
 function mats(d){
  const p=num('perda')/100,R=[];
  if($('refOn').checked){
-  R.push(['Retirada do telhado existente ('+$('telAnt').value.toLowerCase()+')',f(d.area),'m²','área do telhado a remover','ref']);
+  if(ck('inc_ret'))R.push(['Retirada do telhado existente ('+$('telAnt').value.toLowerCase()+')',f(d.area),'m²','área do telhado a remover','ref']);
   const md=$('madeira').value;
   if(md==='total')R.push(['Novo madeiramento / estrutura',f(d.area),'m²','área do telhado — dimensionar a estrutura','ref']);
   else if(md==='parcial')R.push(['Troca parcial do madeiramento','a definir','','quantificar na vistoria (ver fotos)','ref']);
   else R.push(['Revisão do madeiramento','a definir','','conferir apoios, caibros e fixações na vistoria','ref']);
-  R.push(['Caçamba de entulho','a definir','','depende do telhado retirado','ref']);
+  if(ck('inc_cac'))R.push(['Caçamba de entulho','a definir','','depende do telhado retirado','ref']);
  }
+ if(ck('inc_mad')&&(!$('refOn').checked||$('madeira').value==='total')&&d.kind!=='domo'){
+  R.push(['Caibro de madeira 5 × 6 cm',f(d.area/0.6*1.1,1),'m','área ÷ 0,60 m de espaçamento + 10% (estimativa)']);
+  R.push(['Terças, vigas e tesouras','a definir','','dimensionar com responsável técnico conforme os vãos','ref'])}
  const pac=up(d.area*(1+p)/(num('m2pac')||1));
  R.push(['Telha shingle',pac,'pacote',`${f(d.area)} m² + ${f(p*100,0)}% de perda ÷ ${f(num('m2pac'))} m²/pacote`]);
  const of=d.osbF||1.08;R.push(['Chapa OSB (base)',up(d.area*of/(num('m2osb')||1)),'chapa',`área + ${f((of-1)*100,0)}% de recortes ÷ ${f(num('m2osb'))} m²/chapa`]);
@@ -581,6 +674,7 @@ function mats(d){
  R.push(['Prego para telha shingle',up(d.area*num('kgm2')),'kg',`${f(num('kgm2'))} kg/m² (estimativa)`]);
  if(lin>0)R.push(['Prego para cumeeira',up(lin/10),'kg','1 kg a cada 10 m de cumeeira']);
  R.push(['Adesivo asfáltico (vedação)',up(d.area/(d.kind==='domo'?20:30)),'tubo',`1 tubo a cada ${d.kind==='domo'?20:30} m² (estimativa)`]);
+ if(ck('inc_calha')&&d.kind!=='domo'){R.push(['Calha (beirais)',f(d.eave),'m',`${up(d.eave/3)} barras de 3 m`]);R.push(['Condutor de descida',up(Math.max(2,d.area/60)),'un','1 a cada ~60 m² de telhado (mínimo 2)'])}
  (d.extra||[]).forEach(x=>R.push(x));
  return{R,pac,af};
 }
@@ -622,7 +716,15 @@ function renderOrc(R){
 }
 function updTot(o){
  $('kTot').textContent=brl(o.tot);
- $('otab').innerHTML=[['Materiais',o.mat],['Mão de obra ('+f(D.area,1)+' m²)',o.mo],...(o.ret?[['Retirada do telhado antigo',o.ret]]:[]),['Frete, deslocamento e outros',o.out],['Margem / BDI ('+f(num('bdi'),0)+'%)',o.mg]].map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(brl(r[1]))}</td></tr>`).join('')+`<tr class="big"><td>Valor para o cliente</td><td>${esc(brl(o.tot))}</td></tr><tr><td>Entrada (${f(num('ent'),0)}%) · saldo na conclusão</td><td>${esc(brl(o.ent))} · ${esc(brl(o.sal))}</td></tr><tr><td>Prazo estimado de execução</td><td>${o.dias} dias úteis</td></tr>`;
+ const L=[[o.forn?'Material (fornecedor)':'Materiais',o.mat],[(o.forn?'Mão de obra do fornecedor (':'Mão de obra (')+f(D.area,1)+' m²)',o.mo],...(o.ret?[[o.forn?'Outros do fornecedor':'Retirada do telhado antigo',o.ret]]:[]),['Frete, deslocamento e outros',o.out],...(o.art?[['ART e taxas técnicas',o.art]]:[]),['Custo total',o.custo],...(o.impV?[['Imposto ('+f(num('imp'),1)+'%)',o.impV]]:[]),['Lucro (margem real)',o.lucro]];
+ $('otab').innerHTML=L.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(brl(r[1]))}</td></tr>`).join('')+`<tr class="big"><td>Valor para o cliente</td><td>${esc(brl(o.tot))}</td></tr><tr><td>Entrada (${f(num('ent'),0)}%) · saldo na conclusão</td><td>${esc(brl(o.ent))} · ${esc(brl(o.sal))}</td></tr><tr><td>Prazo estimado de execução</td><td>${o.dias} dias úteis</td></tr>`;
+ const mm=num('mMin'),m=$('margem');
+ if(o.tot<=0||o.custo<=0){m.className='mg';m.textContent='Preencha os preços (ou o orçamento do fornecedor) para ver a sua margem real.'}
+ else{const k=o.lucro<0?'bad':o.lp<mm?'bad':o.lp<mm*1.5?'warn':'ok';m.className='mg '+k;
+  m.innerHTML=`<b>${esc(brl(o.lucro))}</b> de lucro · <b>${esc(f(o.lp,1))}%</b> do valor<br>`+(o.lucro<0?'Prejuízo: o preço não cobre o custo. Negocie com o fornecedor ou aumente o preço.':o.lp<mm?`Abaixo da sua margem mínima de ${esc(f(mm,0))}%. Revise antes de enviar.`:o.lp<mm*1.5?'Margem apertada: qualquer imprevisto come o lucro.':'Margem saudável.')}
+ $('fornBox').hidden=!o.forn;$('dBox').hidden=!o.forn;
+ if(o.forn){const c0=num('fMat')+D.area*num('fMo')+num('fOut'),oth=num('desl')+(ck('inc_art')?num('art'):0),ir=Math.min(60,num('imp'))/100,MS=[15,20,25],cur=num('fDesc');
+  $('dtab').innerHTML=`<thead><tr><th>Desconto</th><th>Seu custo</th>${MS.map(x=>`<th>Margem ${x}%</th>`).join('')}</tr></thead><tbody>`+[0,5,10,15,20].map(dd=>{const c=c0*(1-dd/100)+oth;return`<tr${dd===cur?' class="cur"':''}><td>${dd}%</td><td>${esc(brl(c))}</td>${MS.map(x=>`<td>${esc(brl(c*(1+x/100)/(1-ir)))}</td>`).join('')}</tr>`}).join('')+'</tbody>'}
 }
 
 $('ptab').addEventListener('input',e=>{const k=e.target.dataset.k;if(k==null)return;const v=parseFloat(e.target.value);if(v>0)precos[k]=v;else delete precos[k];saveP();const row=e.target.closest('tr'),R=mats(D).R,o=orc(D,R),it=o.items.find(x=>x.k===k);if(row&&it)row.cells[3].textContent=it.p?f(it.q*it.p):'—';updTot(o)});
@@ -651,33 +753,69 @@ $('fotos').addEventListener('click',e=>{const j=e.target.dataset.del;if(j!=null)
 
 // relatório
 function escopo(d){
- const E=[];
- if($('refOn').checked){E.push('Retirada do telhado existente e descarte do entulho');const md=$('madeira').value;
-  E.push(md==='total'?'Execução de novo madeiramento / estrutura da cobertura':md==='parcial'?'Substituição do madeiramento e da base comprometidos':'Revisão do madeiramento e das fixações')}
+ const E=[],ref=$('refOn').checked,md=$('madeira').value;
+ if(ref&&ck('inc_ret'))E.push('Retirada do telhado existente'+(ck('inc_desc')?' e descarte do entulho':''));
+ else if(ref&&ck('inc_desc'))E.push('Descarte do entulho');
+ if(ck('inc_mad'))E.push(ref?(md==='total'?'Execução de novo madeiramento / estrutura da cobertura':md==='parcial'?'Substituição do madeiramento e da base comprometidos':'Revisão do madeiramento e das fixações'):'Execução do madeiramento / estrutura da cobertura');
  E.push('Base contínua em chapas de OSB');E.push('Subcobertura impermeável');E.push('Instalação das telhas shingle conforme manual do fabricante');
  if(d.ridge+d.hips>0&&d.kind!=='domo'&&d.kind!=='pira')E.push(($('vent').checked&&d.ridge>0?'Cumeeira de ventilação':'Acabamento de cumeeira')+(d.hips?' e espigões':''));
  if(d.valley+num('af')>0)E.push('Águas-furtadas com manta autoadesiva');
  (d.escopoX||[]).forEach(x=>E.push(x));
- E.push(d.kind==='domo'?'Pingadeira e arremate da base':'Rufos, pingadeiras e arremates laterais');E.push('Vedações com adesivo asfáltico');
+ if(ck('inc_rufo'))E.push(d.kind==='domo'?'Pingadeira e arremate da base':'Rufos, pingadeiras e arremates laterais');
+ E.push('Vedações com adesivo asfáltico');
+ if(ck('inc_calha')&&d.kind!=='domo')E.push('Calhas e condutores de descida');
+ if(ck('inc_cac'))E.push('Caçamba para o entulho');
+ if(ck('inc_forro'))E.push('Forro');
+ if(ck('inc_pint'))E.push('Pintura');
+ if(ck('inc_art'))E.push('Anotação de Responsabilidade Técnica (ART)');
  return E;
 }
+function naoInc(d){
+ const N=[],ref=$('refOn').checked;
+ if(ref&&!ck('inc_ret'))N.push('Retirada do telhado existente');
+ if(ref&&!ck('inc_desc'))N.push('Descarte do entulho');
+ if(!ck('inc_cac'))N.push('Caçamba e taxas municipais');
+ if(!ck('inc_mad'))N.push('Madeiramento / estrutura da cobertura');
+ else if(ref&&$('madeira').value!=='total')N.push('Troca de peças estruturais comprometidas encontradas na abertura (orçada à parte)');
+ if(!ck('inc_rufo'))N.push('Rufos, pingadeiras e arremates');
+ if(!ck('inc_calha')&&d.kind!=='domo')N.push('Calhas e condutores');
+ if(!ck('inc_forro'))N.push('Forro');
+ if(!ck('inc_pint'))N.push('Pintura');
+ if(!ck('inc_art'))N.push('ART (responsabilidade técnica)');
+ N.push('Serviços fora do escopo descrito');
+ return N;
+}
+const FOSTER_CT='Av. Batista Borba, 401 – São Pedro – Santana de Parnaíba/SP<br>(24) 99209-6103 · (11) 93959-1627<br>comercial@fosterconstrucoes.com.br · www.fosterconstrucoes.com.br';
 function report(d,cli){
- const {R}=mats(d),ref=$('refOn').checked,obra=$('obra').value.trim()||'Obra',hoje=new Date().toLocaleDateString('pt-BR');
- const o=orc(d,R),cg=carga(d),rows=cli?'':R.map(r=>`<tr><td>${esc(r[0])}</td><td class="q">${esc(r[1])}</td><td>${esc(r[2])}</td><td class="b">${esc(r[3])}</td></tr>`).join('');
- const refHtml=ref?`<h2>Reforma — vistoria</h2><p><b>Telhado existente:</b> ${esc($('telAnt').value)}<br><b>Madeiramento:</b> ${esc($('madeira').selectedOptions[0].textContent)}</p>${$('obs').value.trim()?`<p><b>Observações:</b><br>${esc($('obs').value.trim()).replace(/\n/g,'<br>')}</p>`:''}`+
+ const {R}=mats(d),ref=$('refOn').checked,obra=$('obra').value.trim()||'Obra',hoje=new Date().toLocaleDateString('pt-BR'),dl2=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+ const o=orc(d,R),cg=carga(d),nP=$('nProp').value.trim(),loc=$('local').value.trim(),cond=$('cond').value.trim();
+ const rows=cli?'':R.map(r=>`<tr><td>${esc(r[0])}</td><td class="q">${esc(r[1])}</td><td>${esc(r[2])}</td><td class="b">${esc(r[3])}</td></tr>`).join('');
+ let n=0;const H=t=>`<h2>${++n}. ${esc(t)}</h2>`;
+ const refHtml=()=>ref?`${H('Vistoria do telhado existente')}<p><b>Telhado existente:</b> ${esc($('telAnt').value)}<br><b>Madeiramento:</b> ${esc($('madeira').selectedOptions[0].textContent)}</p>${$('obs').value.trim()?`<p><b>Observações:</b><br>${esc($('obs').value.trim()).replace(/\n/g,'<br>')}</p>`:''}`+
   (fotos.length?`<div class="g">${fotos.map((p,j)=>`<figure><img src="${esc(p.src)}" alt=""><figcaption><b>Foto ${j+1}.</b> ${esc(p.cap||'')}</figcaption></figure>`).join('')}</div>`:''):'';
- return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Telhado shingle — ${esc(obra)}</title><style>
-body{font:14px/1.5 Arial,sans-serif;color:#1b1e22;max-width:900px;margin:24px auto;padding:0 18px}h1{font-size:24px;margin:0}h2{font-size:18px;margin:26px 0 8px;border-bottom:2px solid #1b1e22;padding-bottom:4px}
-.s{color:#5d6168;margin:4px 0 16px}svg{max-width:100%;height:auto;border:1px solid #ddd}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}td.q{text-align:right;font-weight:700;white-space:nowrap}td.b{color:#5d6168;font-size:12px}
+ const cor=mkNome()?mkCor():'#c8102e';
+ const head=mkNome()?`<div class="hd">${MK.logo?`<img src="${esc(MK.logo)}" alt="">`:''}<div><b>${esc(mkNome())}</b><span>${esc((MK.cont||'').trim())}</span></div></div>`:
+  `<div class="lt"><div class="mk">F</div><div class="br"><b>FOSTER</b><span>ENGENHARIA &amp; CONSTRUÇÃO</span></div><div class="ct">${FOSTER_CT}</div></div>`;
+ const pag=`Entrada de ${f(num('ent'),0)}% na aprovação (${brl(o.ent)}) e saldo na conclusão (${brl(o.sal)})`;
+ const corpo=cli?`${H('Planta de cobertura')}${svgStr(d,true,cli)}${refHtml()}${H('Escopo dos serviços')}<ul>${escopo(d).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${H('Não incluso')}<ul>${naoInc(d).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`+
+  (o.tot>0?`${H('Investimento e condições')}<div class="vl"><b>${esc(brl(o.tot))}</b><span>Valor global — materiais e mão de obra</span></div><ul><li>Pagamento: ${esc(pag)}.</li><li>Prazo estimado de execução: ${o.dias} dias úteis, contado da liberação da obra.</li><li>Validade da proposta: ${o.val} dias.</li>${cond?cond.split(/\n+/).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join(''):''}</ul>`:`${H('Investimento')}<p>Valores constam na proposta comercial.</p>`)+
+  `<p class="s">${esc(cg.txt.replace(/<[^>]+>/g,''))}</p><p class="al">Antes de executar qualquer serviço, consulte um responsável técnico habilitado.</p>
+  <div class="sg"><div><p>${esc(mkNome()?'':'Santana de Parnaíba, ')}${esc(dl2)}.</p><div class="ln"></div><p><b>${esc(assinatura())}</b></p></div><div><p>De acordo:</p><div class="ln"></div><p><b>${esc(obra)}</b> · Contratante · Data: ___/___/______</p></div></div>`
+ :`<h2>Lista de material</h2><table><thead><tr><th>Item</th><th>Qtd.</th><th>Unid.</th><th>Base</th></tr></thead><tbody>${rows}</tbody></table><p>${cg.txt}</p>`+
+  (o.tot>0?`<h2>Custos e margem</h2><table>${o.forn?'':o.items.filter(x=>x.p).map(x=>`<tr><td>${esc(x.n)}</td><td class="q">${esc(f(x.q,x.q%1?2:0))} ${esc(x.u)} × ${esc(brl(x.p))}</td><td class="q">${esc(brl(x.q*x.p))}</td></tr>`).join('')}<tr><td><b>${o.forn?'Material (fornecedor)':'Materiais'}</b></td><td></td><td class="q">${esc(brl(o.mat))}</td></tr><tr><td>Mão de obra${o.forn?' (fornecedor)':''}</td><td></td><td class="q">${esc(brl(o.mo))}</td></tr>${o.ret?`<tr><td>${o.forn?'Outros do fornecedor':'Retirada'}</td><td></td><td class="q">${esc(brl(o.ret))}</td></tr>`:''}<tr><td>Frete e outros</td><td></td><td class="q">${esc(brl(o.out))}</td></tr>${o.art?`<tr><td>ART e taxas</td><td></td><td class="q">${esc(brl(o.art))}</td></tr>`:''}<tr><td><b>Custo total</b></td><td></td><td class="q">${esc(brl(o.custo))}</td></tr>${o.impV?`<tr><td>Imposto</td><td></td><td class="q">${esc(brl(o.impV))}</td></tr>`:''}<tr><td><b>Lucro</b></td><td>${esc(f(o.lp,1))}% do valor</td><td class="q">${esc(brl(o.lucro))}</td></tr><tr><td><b>Valor para o cliente</b></td><td></td><td class="q">${esc(brl(o.tot))}</td></tr></table>`:'')+
+  `<p class="al">Estimativa para orçamento. Confira as quantidades com o manual técnico do fabricante e com um responsável técnico antes de comprar e executar.</p>`;
+ return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${cli?'Proposta':'Interno'} — telhado shingle — ${esc(obra)}</title><style>
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:14px/1.5 Arial,sans-serif;color:#1b1e22;max-width:900px;margin:24px auto;padding:0 18px}h1{font-size:22px;margin:6px 0 0}h2{font-size:16px;margin:22px 0 8px;border-bottom:2px solid #1b1e22;padding-bottom:4px}
+.s{color:#5d6168;margin:4px 0 14px}svg{max-width:100%;height:auto;border:1px solid #ddd}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}td.q{text-align:right;font-weight:700;white-space:nowrap}td.b{color:#5d6168;font-size:12px}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;break-inside:avoid}figure img{width:100%;border-radius:6px}figcaption{font-size:13px;margin-top:4px}
-.hd{display:flex;align-items:center;gap:14px;border-bottom:4px solid ${mkCor()};padding-bottom:10px;margin-bottom:14px}.hd img{max-height:64px;max-width:180px}.hd b{font-size:18px}.hd span{display:block;color:#5d6168;font-size:12px}
-.al{margin-top:20px;padding:12px 14px;border-left:5px solid ${mkCor()};background:#f5f5f6;font-weight:700;font-size:15px}.ft{margin-top:22px;color:#5d6168;font-size:12px}@media print{body{margin:0}}</style></head><body>
-${mkNome()?`<div class="hd">${MK.logo?`<img src="${esc(MK.logo)}" alt="">`:''}<div><b>${esc(mkNome())}</b><span>${esc((MK.cont||'').trim())}</span></div></div>`:''}<h1>${cli?'Relatório técnico':'Uso interno'} — telhado shingle — ${esc(obra)}</h1><p class="s">${cli?`${esc(d.lbl)} · área aproximada ${f(d.area,0)} m² · ${hoje}`:`${esc(d.desc)} · área ${f(d.area,1)} m² · ${hoje}`}</p>
-${svgStr(d,true,cli)}${refHtml}${cli?`<h2>Escopo dos serviços</h2><ul>${escopo(d).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${o.tot>0?`<h2>Investimento</h2><table><tr><td>Valor total do serviço (material e mão de obra)</td><td class="q">${esc(brl(o.tot))}</td></tr><tr><td>Entrada (${f(num('ent'),0)}%)</td><td class="q">${esc(brl(o.ent))}</td></tr><tr><td>Saldo na conclusão</td><td class="q">${esc(brl(o.sal))}</td></tr><tr><td>Prazo estimado de execução</td><td class="q">${o.dias} dias úteis</td></tr><tr><td>Validade da proposta</td><td class="q">${o.val} dias</td></tr></table>`:'<p>Materiais, quantidades e valores constam na proposta comercial.</p>'}
-<p>${cg.txt}</p>
-<p class="al">Antes de executar qualquer serviço, consulte um responsável técnico habilitado.</p>`:`<h2>Lista de material</h2><table><thead><tr><th>Item</th><th>Qtd.</th><th>Unid.</th><th>Base</th></tr></thead><tbody>${rows}</tbody></table>
-<p>${cg.txt}</p>${o.tot>0?`<h2>Custos e preço</h2><table>${o.items.filter(x=>x.p).map(x=>`<tr><td>${esc(x.n)}</td><td class="q">${esc(f(x.q,x.q%1?2:0))} ${esc(x.u)} × ${esc(brl(x.p))}</td><td class="q">${esc(brl(x.q*x.p))}</td></tr>`).join('')}<tr><td><b>Materiais</b></td><td></td><td class="q">${esc(brl(o.mat))}</td></tr><tr><td>Mão de obra</td><td></td><td class="q">${esc(brl(o.mo))}</td></tr>${o.ret?`<tr><td>Retirada</td><td></td><td class="q">${esc(brl(o.ret))}</td></tr>`:''}<tr><td>Frete e outros</td><td></td><td class="q">${esc(brl(o.out))}</td></tr><tr><td>Margem / BDI</td><td></td><td class="q">${esc(brl(o.mg))}</td></tr><tr><td><b>Valor para o cliente</b></td><td></td><td class="q">${esc(brl(o.tot))}</td></tr></table>`:''}
-<p class="al">Estimativa para orçamento. Confira as quantidades com o manual técnico do fabricante e com um responsável técnico antes de comprar e executar.</p>`}
+.hd{display:flex;align-items:center;gap:14px;border-bottom:4px solid ${cor};padding-bottom:10px;margin-bottom:12px}.hd img{max-height:64px;max-width:180px}.hd b{font-size:18px}.hd span{display:block;color:#5d6168;font-size:12px}
+.lt{background:#111;color:#fff;display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:4px solid #c8102e;flex-wrap:wrap;margin-bottom:12px}.mk{width:42px;height:42px;background:#c8102e;border-radius:5px;display:grid;place-items:center;font:800 26px Arial}.br b{display:block;font-size:20px;letter-spacing:.06em;line-height:1}.br span{font-size:10px;letter-spacing:.12em;color:#ccc}.ct{margin-left:auto;font-size:11px;line-height:1.45;color:#ddd;text-align:right}
+.vl{background:#111;color:#fff;padding:10px 16px;border-left:8px solid ${cor};margin:6px 0 10px}.vl b{font-size:20px;display:block}.vl span{font-size:12px;color:#ccc}
+.al{margin-top:16px;padding:12px 14px;border-left:5px solid ${cor};background:#f5f5f6;font-weight:700;font-size:15px}.sg{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}.ln{border-top:1px solid #000;margin:30px 0 4px}.sg p{margin:0;font-size:13px}
+.ft{margin-top:22px;background:${mkNome()?'#fff':'#2f3135'};color:${mkNome()?'#5d6168':'#fff'};border-top:4px solid ${cor};padding:8px 12px;font-size:12px;text-align:center}@media(max-width:640px){.sg,.g{grid-template-columns:1fr}.ct{margin-left:0;text-align:left}}@media print{body{margin:0;max-width:none}h2{break-after:avoid}}</style></head><body>
+${head}<p class="s">${mkNome()?'':'Santana de Parnaíba, '}${esc(dl2)}${nP?' · Proposta nº '+esc(nP):''}</p>
+<h1>${cli?'Proposta comercial':'Uso interno'} — telhado shingle — ${esc(obra)}</h1><p class="s">${esc(cli?d.lbl:d.desc)} · área ${cli?'aproximada '+f(d.area,0):f(d.area,1)} m²${loc?' · '+esc(loc):''}</p>
+${corpo}
 <p class="ft">${esc(assinatura())}${mkNome()?' · Calculadora Foster Tech Soluções':''}</p></body></html>`;
 }
 
@@ -695,7 +833,40 @@ $('bCopy').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(t);msg('Lista copiada. É só colar no WhatsApp.')}catch(e){msg('Não foi possível copiar neste navegador.')}
 });
 
-renderFotos();render();
+const resumo=()=>{const {R}=mats(D),o=orc(D,R),nP=$('nProp').value.trim();
+ return `Olá! Segue o resumo da proposta do telhado shingle — ${$('obra').value.trim()||'obra'}:\n\n`+
+ `• ${D.lbl}, área aproximada de ${f(D.area,0)} m²\n• Inclui: ${escopo(D).join('; ')}\n• Não inclui: ${naoInc(D).join('; ')}\n`+
+ (o.tot>0?`• Investimento: ${brl(o.tot)} — entrada de ${brl(o.ent)} e saldo de ${brl(o.sal)} na conclusão\n• Prazo estimado: ${o.dias} dias úteis · Validade: ${o.val} dias\n`:'')+
+ `${nP?'\nProposta nº '+nP+'. ':'\n'}Fico à disposição para qualquer dúvida!\n\n${assinatura()}`};
+const abrir=url=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+$('bZap').addEventListener('click',()=>{if(!D||!D.ok)return;const t=$('cliTel').value.replace(/\D/g,''),tel=t?(t.length<=11?'55'+t:t):'';abrir('https://wa.me/'+tel+'?text='+encodeURIComponent(resumo()));msg('Abrindo o WhatsApp com o resumo da proposta.')});
+$('bPdf').addEventListener('click',()=>{if(!D||!D.ok)return;try{const u=URL.createObjectURL(new Blob([report(D,true)],{type:'text/html'}));const w=window.open(u,'_blank');if(!w){dl('proposta-telhado-'+slug()+'.html',report(D,true));msg('O navegador bloqueou a nova aba: a proposta foi baixada. Abra o arquivo e use Imprimir > Salvar como PDF.')}else msg('Proposta aberta em nova aba: use Imprimir > Salvar como PDF.')}catch(e){dl('proposta-telhado-'+slug()+'.html',report(D,true))}});
+
+/* histórico */
+let hist=[];try{hist=JSON.parse(localStorage.getItem('shingleHist')||'[]')||[]}catch(e){hist=[]}
+let curId=null;
+const saveH=()=>{try{localStorage.setItem('shingleHist',JSON.stringify(hist));return true}catch(e){return false}};
+const snap=()=>{const s={tipo,fmt};IDS.forEach(k=>s[k]=$(k).value);CKS.forEach(k=>s[k]=$(k).checked);return s};
+const ST=['Rascunho','Enviado','Aprovado','Perdido'];
+function renderHist(){
+ $('hList').innerHTML=hist.length?hist.map(h=>`<div class="hi${h.id===curId?' cur':''}"><div><b>${esc(h.nome)}</b><br><span>${esc(h.nP||'sem nº')} · ${esc(h.data)} · ${esc(f(h.area||0,1))} m² · ${esc(brl(h.tot||0))}</span></div><div class="a"><select data-st="${esc(h.id)}" aria-label="Status de ${esc(h.nome)}">${ST.map(x=>`<option${x===h.status?' selected':''}>${x}</option>`).join('')}</select><button class="btn" type="button" data-op="${esc(h.id)}">Abrir</button><button class="btn" type="button" data-rm="${esc(h.id)}">Excluir</button></div></div>`).join(''):'<p class="hint">Nenhum orçamento salvo ainda.</p>';
+}
+$('hSave').addEventListener('click',()=>{if(!D||!D.ok)return;const o=orc(D,mats(D).R),h={id:curId||String(Date.now()),nome:$('obra').value.trim()||'Obra sem nome',nP:$('nProp').value.trim(),data:new Date().toLocaleDateString('pt-BR'),area:D.area,tot:o.tot,s:snap()};
+ const i=hist.findIndex(x=>x.id===h.id);if(i>=0){h.status=hist[i].status;hist[i]=h}else{h.status='Rascunho';hist.unshift(h)}curId=h.id;
+ msg(saveH()?'Orçamento salvo.':'Não foi possível salvar: memória do navegador cheia.');renderHist()});
+$('hNew').addEventListener('click',()=>{curId=null;const y=new Date().getFullYear(),nums=hist.map(h=>+((h.nP||'').match(/(\d+)$/)||[0,0])[1]).concat([+(($('nProp').value.match(/(\d+)$/)||[0,0])[1])]);
+ $('obra').value='';$('local').value='';$('cliTel').value='';$('pCli').value='';$('obs').value='';$('nProp').value='SHG-'+y+'-'+String(Math.max(0,...nums)+1).padStart(2,'0');render();renderHist();msg('Novo orçamento iniciado. As fotos anteriores continuam na tela: remova as que não forem desta obra.');$('obra').focus()});
+$('hList').addEventListener('click',e=>{const op=e.target.dataset.op,rm=e.target.dataset.rm;
+ if(op){const h=hist.find(x=>x.id===op);if(!h)return;IDS.forEach(k=>{if(h.s[k]!=null)$(k).value=h.s[k]});CKS.forEach(k=>{if(h.s[k]!=null)$(k).checked=h.s[k]});if(h.s.tipo)tipo=h.s.tipo;if(h.s.fmt)fmt=h.s.fmt;curId=h.id;render();renderHist();msg('Orçamento "'+h.nome+'" aberto.');window.scrollTo({top:0,behavior:'smooth'})}
+ if(rm){const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar?';setTimeout(()=>{if(b.isConnected){b.dataset.c='';b.textContent='Excluir'}},3000);return}hist=hist.filter(x=>x.id!==rm);if(curId===rm)curId=null;saveH();renderHist();msg('Orçamento excluído.')}});
+$('hList').addEventListener('change',e=>{const id=e.target.dataset.st;if(!id)return;const h=hist.find(x=>x.id===id);if(h){h.status=e.target.value;saveH()}});
+
+/* backup */
+const BK=['shingleCalc3','shinglePrecos','shingleHist','shingleMarca','shingleFotos'];
+$('bkOut').addEventListener('click',()=>{const o={app:'calculadora-shingle',v:1,data:new Date().toISOString()};BK.forEach(k=>{try{o[k]=localStorage.getItem(k)}catch(e){}});dl('backup-calculadora-shingle-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(o))});
+$('bkIn').addEventListener('change',e=>{const fl=e.target.files&&e.target.files[0];e.target.value='';if(!fl)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.app!=='calculadora-shingle')throw 0;BK.forEach(k=>{if(o[k]!=null)localStorage.setItem(k,o[k])});msg('Backup importado. Recarregando…');setTimeout(()=>location.reload(),800)}catch(x){msg('Arquivo de backup inválido.')}};r.readAsText(fl)});
+
+renderFotos();render();renderHist();
 const blobDl={save:async({filename,data})=>{const b=new Blob([data],{type:/\.html$/.test(filename)?'text/html':/\.svg$/.test(filename)?'image/svg+xml':'application/dxf'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
 /* marca */
 const mkIds={mkNome:'nome',mkResp:'resp',mkCont:'cont',mkCor:'cor'};
