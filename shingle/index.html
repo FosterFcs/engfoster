@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora Shingle — Foster Tech</title>
+<meta name="description" content="Calculadora de telhado shingle: planta de cobertura, lista de material e orçamento na hora.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta de obra, direta, de quem vende telhado.
+   IDEA: prancheta do instalador — a planta de cobertura é o centro, a lista de material sai dela.
+   PICTURE: planta de cobertura em escala, com cumeeira, espigões, água-furtada, setas de caimento e cotas, desenhada ao vivo.
+   COLOUR and TYPE: grafite de telha shingle + papel branco + cobre como acento; Archivo 800 + Inter.
+   LAYOUT: entradas à esquerda, planta grande à direita; lista de material e fotos embaixo; empilha no celular. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9e7e3,#141619);--ink:light-dark(#1b1e22,#ebe8e3);--mute:light-dark(#5d6168,#a3a7ad);
+--paper:light-dark(#ffffff,#1d2024);--line:light-dark(#d3d0ca,#33373d);--slate:light-dark(#2a3138,#2a3138);
+--cu:light-dark(#a9471f,#e48a5f);--draw:light-dark(#1f2a35,#d6dee6);--valley:light-dark(#1f5f8b,#7cc0ee);--warn:light-dark(#8a5a00,#f2c35b);--bad:light-dark(#a3231b,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:800}
+h2{font-size:22px;font-weight:700}
+h3{font:700 16px Archivo,sans-serif;margin:18px 0 0}
+.top{background:var(--slate);color:#f1eee9;padding:22px max(5vw,16px) 26px;
+ background-image:repeating-linear-gradient(0deg,transparent 0 22px,rgba(255,255,255,.05) 22px 23px),repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.04) 46px 47px)}
+.top p{margin:8px 0 0;color:#c9ccd0;max-width:62ch}
+.brand{font-size:13px;color:#e9a07c;font-weight:600;margin-bottom:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px);display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px;font-weight:500}
+input[type=number],input[type=text],select,textarea{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:84px;resize:vertical}
+input:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg button,.btn{font:600 15px Inter,sans-serif;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:8px 12px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.pri{background:var(--cu);color:#fff;border-color:var(--cu)}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.hint.w{color:var(--warn)}.hint.b{color:var(--bad);font-weight:600}
+.box{border-left:3px solid var(--cu);padding:2px 0 4px 12px;margin-top:6px}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;color:var(--ink);font-weight:600}
+.chk input{width:20px;height:20px;accent-color:var(--cu);flex:none}
+.right{display:grid;gap:20px;align-content:start}
+.plan{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.planhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.kpis{display:flex;flex-wrap:wrap;gap:6px 22px}
+.kpi b{display:block;font:800 clamp(24px,3vw,34px)/1 Archivo,sans-serif;color:var(--cu);white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+#svg{width:100%;height:auto;display:block;max-height:70vh}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.msg{font-size:13px;color:var(--mute);min-height:20px;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 6px}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.q{text-align:right;font:700 17px Archivo,sans-serif;white-space:nowrap}
+td.u{white-space:nowrap;color:var(--mute)}
+td.base{font-size:13px;color:var(--mute)}
+tr.ref td:first-child{border-left:3px solid var(--cu);padding-left:9px}
+.tag{font:600 12px Inter,sans-serif;color:var(--cu);border:1px solid var(--cu);border-radius:20px;padding:2px 9px;vertical-align:middle;margin-left:6px;white-space:nowrap}
+.row3{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 12px;margin-top:6px;align-items:end}
+.peso{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+.peso b{color:var(--cu)}
+#ptab input{min-height:38px;padding:6px 8px;text-align:right;max-width:140px}
+.tot{margin-top:14px}.tot td{padding:7px 6px}.tot td:last-child{text-align:right;font:700 16px Archivo,sans-serif;white-space:nowrap}.tot tr.big td{font-size:20px;color:var(--cu);border-top:2px solid var(--ink)}
+.alert{margin-top:16px;padding:14px 16px;border-left:5px solid var(--cu);background:light-dark(#fbeee7,#2a1d17);font-size:16px;font-weight:600;border-radius:4px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;cursor:pointer;margin-top:12px}
+.drop:hover,.drop.on{border-color:var(--cu)}
+.drop b{font:700 16px Archivo,sans-serif}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px}
+.ft{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.ft img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.ft .in{padding:8px;display:grid;gap:6px}
+.ft input{min-height:40px;font-size:15px;padding:8px}
+.ft button{font:600 13px Inter,sans-serif;min-height:36px;border:0;background:none;color:var(--bad);cursor:pointer;text-align:left;padding:0 2px}
+.n{font:700 12px Inter,sans-serif;color:var(--mute)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 34px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.right{order:-1}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font:500 12px Inter,sans-serif}.stack td:empty{display:none}tr.ref td:first-child{border-left:0;padding-left:8em}}
+@media(prefers-reduced-motion:no-preference){#svg .dr{animation:dr .5s ease-out}@keyframes dr{from{opacity:0}to{opacity:1}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <div class="brand" id="topBrand">Foster Tech Soluções</div>
+ <h1>Calculadora de telhado shingle</h1>
+ <p>Casa, chalé em A, domo geodésico ou pirâmide: informe as medidas. A planta de cobertura e a lista de material saem na hora — obra nova ou reforma, com fotos.</p>
+</header>
+
+<main class="wrap">
+ <section class="panel" aria-label="Dados do telhado">
+  <h2>Dados da obra</h2>
+  <label for="obra">Cliente / obra</label>
+  <input id="obra" type="text" value="Residência — exemplo">
+  <label>Formato da cobertura</label>
+  <div class="seg seg4" id="fmt">
+   <button type="button" data-f="casa">Casa</button>
+   <button type="button" data-f="chale">Chalé A</button>
+   <button type="button" data-f="domo">Domo</button>
+   <button type="button" data-f="pira">Pirâmide</button>
+  </div>
+
+  <label for="qN">Quantidade de unidades iguais (ex.: 5 domos no glamping)</label>
+  <input id="qN" type="number" step="1" min="1" value="1">
+
+  <label for="linha">Linha de telha</label>
+  <select id="linha">
+   <option value="xt25">Brasilit XT25 — 3,02 m²/pacote</option>
+   <option value="landmark">Brasilit Landmark — 3,1 m²/pacote</option>
+   <option value="indep">Brasilit Independence — 2,32 m²/pacote</option>
+   <option value="supreme">LP Supreme — 3,1 m²/pacote</option>
+   <option value="duration">LP Duration — 3,05 m²/pacote</option>
+   <option value="custom">Outra linha (preencher parâmetros)</option>
+  </select>
+
+  <div id="casaBox">
+  <label>Tipo de telhado</label>
+  <div class="seg" id="seg">
+   <button type="button" data-t="1">1 água</button>
+   <button type="button" data-t="2">2 águas</button>
+   <button type="button" data-t="4">4 águas</button>
+  </div>
+  <div class="row">
+   <div><label for="comp">Comprimento da casa (m)</label><input id="comp" type="number" step="0.01" min="0" value="12"></div>
+   <div><label for="larg">Largura da casa (m)</label><input id="larg" type="number" step="0.01" min="0" value="8"></div>
+  </div>
+  <div class="row">
+   <div><label for="beiral">Beiral (m)</label><input id="beiral" type="number" step="0.05" min="0" value="0.6"></div>
+   <div><label for="incl">Inclinação (%)</label><input id="incl" type="number" step="1" min="0" value="30"></div>
+  </div>
+  <p class="hint" id="inclMsg"></p>
+
+  <label class="chk"><input id="lOn" type="checkbox"> Casa em L (tem ala para frente)</label>
+  <div class="box" id="lBox">
+   <div class="row">
+    <div><label for="lw">Largura da ala (m)</label><input id="lw" type="number" step="0.01" min="0" value="4"></div>
+    <div><label for="lp">Avanço da ala (m)</label><input id="lp" type="number" step="0.01" min="0" value="4"></div>
+   </div>
+   <label for="lx">Distância da ala ao canto esquerdo da casa (m)</label>
+   <input id="lx" type="number" step="0.01" min="0" value="1.5">
+   <p class="hint" id="lMsg"></p>
+  </div>
+  </div>
+
+  <div id="chaleBox">
+   <div class="row">
+    <div><label for="chB">Largura da base (m)</label><input id="chB" type="number" step="0.01" min="0" value="4"></div>
+    <div><label for="chC">Comprimento (m)</label><input id="chC" type="number" step="0.01" min="0" value="6"></div>
+   </div>
+   <div class="row">
+    <div><label for="chH">Altura até a cumeeira (m)</label><input id="chH" type="number" step="0.01" min="0" value="4.5"></div>
+    <div><label for="chBf">Beiral frente e fundo (m)</label><input id="chBf" type="number" step="0.05" min="0" value="0.3"></div>
+   </div>
+   <label class="chk"><input id="chEmp" type="checkbox"> Revestir as empenas (frente e fundo) com shingle</label>
+  </div>
+
+  <div id="domoBox">
+   <div class="row">
+    <div><label for="dmD">Diâmetro do domo (m)</label><input id="dmD" type="number" step="0.1" min="0" value="7"></div>
+    <div><label for="dmF">Altura do domo</label><select id="dmF"><option value="0.5">1/2 — meia esfera</option><option value="0.625" selected>5/8 — mais alto</option><option value="0.375">3/8 — mais baixo</option></select></div>
+   </div>
+   <div class="row">
+    <div><label for="dmV">Frequência</label><select id="dmV"><option value="2">2V — triângulos grandes</option><option value="3" selected>3V</option><option value="4">4V — triângulos pequenos</option></select></div>
+    <div><label for="dmAb">Vidros e porta (m²)</label><input id="dmAb" type="number" step="0.1" min="0" value="4"></div>
+   </div>
+   <label class="chk"><input id="dmCap" type="checkbox"> Arestas com peças de cumeeira sobrepostas</label>
+   <label class="chk"><input id="dmPort" type="checkbox" checked> Entrada em A (portal)</label>
+   <div class="box" id="portBox">
+    <div class="row">
+     <div><label for="ptW">Largura do portal (m)</label><input id="ptW" type="number" step="0.01" min="0" value="2.2"></div>
+     <div><label for="ptH">Altura do portal (m)</label><input id="ptH" type="number" step="0.01" min="0" value="2.8"></div>
+    </div>
+    <label for="ptP">Quanto o portal sai para fora do domo (m)</label>
+    <input id="ptP" type="number" step="0.01" min="0" value="1.2">
+   </div>
+   <p class="hint" id="dmMsg"></p>
+  </div>
+
+  <div id="piraBox">
+   <div class="row">
+    <div><label for="piN">Número de lados</label><select id="piN"><option value="4">4 lados</option><option value="6">6 lados</option><option value="8" selected>8 lados</option></select></div>
+    <div><label for="piS">Medida de cada lado, com beiral (m)</label><input id="piS" type="number" step="0.01" min="0" value="2.5"></div>
+   </div>
+   <label for="piH">Altura do telhado — do beiral até a ponta (m)</label>
+   <input id="piH" type="number" step="0.01" min="0" value="2.2">
+   <p class="hint" id="piMsg"></p>
+  </div>
+  <label for="af">Outras águas-furtadas (m) — se houver</label>
+  <input id="af" type="number" step="0.1" min="0" value="0">
+  <label class="chk" id="ventRow"><input id="vent" type="checkbox" checked> Usar cumeeira de ventilação</label>
+
+  <label class="chk"><input id="refOn" type="checkbox"> É reforma (troca de telhado existente)</label>
+  <div class="box" id="refBox">
+   <label for="telAnt">Telhado existente</label>
+   <select id="telAnt"><option>Telha cerâmica</option><option>Telha de concreto</option><option>Fibrocimento</option><option>Telha metálica</option><option>Shingle antigo</option><option>Outro</option></select>
+   <label for="madeira">Madeiramento / estrutura</label>
+   <select id="madeira"><option value="bom">Em bom estado — só revisar</option><option value="parcial">Troca parcial</option><option value="total">Troca total</option></select>
+   <label for="obs">Observações da vistoria</label>
+   <textarea id="obs" placeholder="Ex.: infiltração no canto da sala, caibros com cupim no beiral dos fundos."></textarea>
+  </div>
+
+  <details id="mkBox">
+   <summary>Marca da empresa (relatório e planta)</summary>
+   <p class="hint">Preencha com os dados da sua empresa: eles saem no relatório para o cliente, na planta e no DXF. Ficam guardados neste aparelho.</p>
+   <label for="mkNome">Nome da empresa</label><input id="mkNome" type="text" placeholder="Ex.: J.Shingle Telhados">
+   <label for="mkResp">Responsável / assinatura</label><input id="mkResp" type="text" placeholder="Ex.: João Silva · Comercial">
+   <label for="mkCont">Contato (telefone, Instagram, site)</label><input id="mkCont" type="text" placeholder="Ex.: (11) 90000-0000 · @suaempresa">
+   <div class="row"><div><label for="mkCor">Cor da marca</label><input id="mkCor" type="color" value="#a9471f" style="min-height:44px;padding:4px;width:100%"></div>
+   <div><label>Logo</label><label class="btn" for="mkLogo" style="display:flex;align-items:center;justify-content:center;margin:0">Escolher logo</label><input id="mkLogo" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"></div></div>
+   <div id="mkPrev" class="hint"></div>
+   <button class="btn" id="mkLimpa" type="button" style="margin-top:10px">Voltar para a marca Foster</button>
+  </details>
+
+  <details>
+   <summary>Parâmetros do fabricante</summary>
+   <p class="hint">Ajuste conforme a ficha técnica da linha de telha usada.</p>
+   <div class="row">
+    <div><label for="m2pac">m² por pacote de telha</label><input id="m2pac" type="number" step="0.01" value="3.02"></div>
+    <div><label for="perda">Perda / recortes (%)</label><input id="perda" type="number" step="1" value="15"></div>
+   </div>
+   <div class="row">
+    <div><label for="m2osb">m² por chapa de OSB</label><input id="m2osb" type="number" step="0.01" value="2.88"></div>
+    <div><label for="m2sub">m² úteis por rolo de subcobertura</label><input id="m2sub" type="number" step="1" value="40"></div>
+   </div>
+   <div class="row">
+    <div><label for="mcum">m de cumeeira/espigão por pacote</label><input id="mcum" type="number" step="0.5" value="10"></div>
+    <div><label for="kgm2">kg de prego por m²</label><input id="kgm2" type="number" step="0.01" value="0.08"></div>
+   </div>
+   <div class="row">
+    <div><label for="kgT">Peso da telha (kg/m²)</label><input id="kgT" type="number" step="0.01" value="9.28"></div>
+    <div><label for="iMin">Inclinação mínima da linha (%)</label><input id="iMin" type="number" step="0.1" value="16.7"></div>
+   </div>
+  </details>
+ </section>
+
+ <div class="right">
+  <section class="plan" aria-label="Planta de cobertura">
+   <div class="planhead">
+    <h2>Planta de cobertura</h2>
+    <div class="kpis">
+     <div class="kpi"><b id="kArea">—</b><span>área de telhado</span></div>
+     <div class="kpi"><b id="kPac">—</b><span>pacotes de telha</span></div>
+     <div class="kpi"><b id="kAf">—</b><span id="kAfL">água-furtada</span></div>
+    </div>
+   </div>
+   <svg id="svg" role="img" aria-label="Planta de cobertura desenhada em escala"></svg>
+   <div class="acts">
+    <button class="btn pri" id="bRel" type="button" hidden>Relatório para o cliente</button>
+    <button class="btn" id="bRelI" type="button" hidden>Relatório interno (com material)</button>
+    <button class="btn" id="bDxf" type="button" hidden>Baixar DXF (AutoCAD)</button>
+    <button class="btn" id="bSvg" type="button" hidden>Baixar planta (SVG)</button>
+    <button class="btn" id="bCopy" type="button">Copiar lista (uso interno)</button>
+   </div>
+   <div class="msg" id="msg" role="status"></div>
+  </section>
+
+  <section class="panel" id="fotoSec" aria-label="Fotos da reforma">
+   <h2>Fotos da vistoria</h2>
+   <p class="hint">Anexe fotos do telhado atual e escreva uma legenda em cada uma. Elas entram no relatório.</p>
+   <label class="drop" id="drop">
+    <input id="fIn" type="file" accept="image/*" multiple>
+    <b>Adicionar fotos</b><span class="hint">Toque para escolher ou arraste as imagens aqui</span>
+   </label>
+   <div class="fotos" id="fotos"></div>
+  </section>
+
+  <section class="panel" aria-label="Lista de material">
+   <div class="planhead"><h2>Lista de material <span class="tag">uso interno</span></h2><button class="btn" id="bHide" type="button" aria-pressed="false">Ocultar lista</button></div>
+   <p class="hint" id="hideMsg" hidden>Lista oculta para mostrar a tela ao cliente. Toque em "Mostrar lista" para ver de novo.</p>
+   <div id="matBox">
+   <table class="stack" id="tab">
+    <thead><tr><th>Item</th><th>Qtd.</th><th>Unid.</th><th>Base de cálculo</th></tr></thead>
+    <tbody></tbody>
+   </table>
+   <div class="peso" id="peso"></div>
+   <div class="alert">Estimativa para orçamento. Confira as quantidades com o manual técnico do fabricante e com um responsável técnico antes de comprar e executar.</div>
+   </div>
+  </section>
+
+  <section class="panel" id="orcSec" aria-label="Orçamento">
+   <div class="planhead"><h2>Orçamento <span class="tag">uso interno</span></h2><div class="kpi"><b id="kTot">R$ 0,00</b><span>valor para o cliente</span></div></div>
+   <p class="hint">Preencha os preços uma vez: eles ficam guardados para os próximos orçamentos. O cliente vê só o valor total e as condições.</p>
+   <table class="stack" id="ptab"><thead><tr><th>Item</th><th>Qtd.</th><th>Preço unit. (R$)</th><th>Total (R$)</th></tr></thead><tbody></tbody></table>
+   <div class="row3">
+    <div><label for="moM2">Mão de obra (R$/m²)</label><input id="moM2" type="number" step="1" min="0" value="0"></div>
+    <div><label for="moRet">Retirada do telhado antigo (R$/m²)</label><input id="moRet" type="number" step="1" min="0" value="0"></div>
+    <div><label for="desl">Frete, deslocamento e outros (R$)</label><input id="desl" type="number" step="10" min="0" value="0"></div>
+    <div><label for="bdi">Margem / BDI (%)</label><input id="bdi" type="number" step="1" min="0" value="20"></div>
+    <div><label for="ent">Entrada (%)</label><input id="ent" type="number" step="5" min="0" max="100" value="40"></div>
+    <div><label for="prod">Produção da equipe (m²/dia)</label><input id="prod" type="number" step="1" min="1" value="25"></div>
+    <div><label for="valid">Validade da proposta (dias)</label><input id="valid" type="number" step="1" min="1" value="15"></div>
+   </div>
+   <table class="tot" id="otab"></table>
+  </section>
+ </div>
+</main>
+<footer>Foster Tech Soluções · Wilson Foster · Engenheiro Civil</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const IDS=['qN','linha','kgT','iMin','moM2','moRet','desl','bdi','ent','prod','valid','chB','chC','chH','chBf','dmD','dmF','dmV','dmAb','ptW','ptH','ptP','piN','piS','piH','obra','comp','larg','beiral','incl','af','lw','lp','lx','telAnt','madeira','obs','m2pac','perda','m2osb','m2sub','mcum','kgm2'];
+const CKS=['lOn','vent','refOn','chEmp','dmPort','dmCap'];
+let fmt='casa',tipo='4',D=null,downloads=null,fotos=[];
+let MK={};try{MK=JSON.parse(localStorage.getItem('shingleMarca')||'{}')||{}}catch(e){MK={}}
+const saveMK=()=>{try{localStorage.setItem('shingleMarca',JSON.stringify(MK));return true}catch(e){return false}};
+const mkNome=()=>(MK.nome||'').trim(),mkCor=()=>/^#[0-9a-f]{6}$/i.test(MK.cor||'')?MK.cor:'#a9471f';
+const assinatura=()=>mkNome()?[(MK.resp||'').trim(),mkNome()].filter(Boolean).join(' · '):'Wilson Foster · Engenheiro Civil · Foster Tech Soluções';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)&&v>=0?v:0};
+const f=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const up=v=>Math.max(0,Math.ceil(v-1e-9));
+const NM={'1':'1 água','2':'2 águas','4':'4 águas'};
+
+try{const s=JSON.parse(localStorage.getItem('shingleCalc3')||'null');if(s){IDS.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});CKS.forEach(k=>{if(s[k]!=null)$(k).checked=s[k]});if(s.tipo)tipo=s.tipo;if(s.fmt)fmt=s.fmt}}catch(e){}
+try{fotos=JSON.parse(localStorage.getItem('shingleFotos')||'[]')||[]}catch(e){fotos=[]}
+const save=()=>{try{const s={tipo,fmt};IDS.forEach(k=>s[k]=$(k).value);CKS.forEach(k=>s[k]=$(k).checked);localStorage.setItem('shingleCalc3',JSON.stringify(s))}catch(e){}};
+let precos={};try{precos=JSON.parse(localStorage.getItem('shinglePrecos')||'{}')||{}}catch(e){precos={}}
+const saveP=()=>{try{localStorage.setItem('shinglePrecos',JSON.stringify(precos))}catch(e){}};
+const LINHAS={xt25:[3.02,9.28,16.7],landmark:[3.1,12,16],indep:[2.32,12.65,16.7],supreme:[3.1,10.06,16.7],duration:[3.05,10.89,16.7]};
+const qn=v=>typeof v==='number'?v:parseFloat(String(v).replace(/\./g,'').replace(',','.'));
+const brl=v=>'R$ '+f(v);
+const saveF=()=>{try{localStorage.setItem('shingleFotos',JSON.stringify(fotos));return true}catch(e){return false}};
+
+function geo(P){
+ P=P||{};const gv=k=>P[k]!=null?P[k]:num(k),tp=P.tipo||tipo;
+ const c=gv('comp'),l=gv('larg'),b=gv('beiral'),i=gv('incl')/100;
+ const A=c+2*b,B=l+2*b,k=Math.sqrt(1+i*i),m=Math.min(A,B),M=Math.max(A,B);
+ const L=[],T=[],Pg=[];
+ const ln=(ly,x1,y1,x2,y2)=>L.push({ly,x1,y1,x2,y2});
+ const ts=Math.min(.55,Math.max(.16,M*.026));
+ // ala em L
+ let Wr=0,Pp=0,x0=0,lok=false,lmsg='';
+ if(P.lOn!=null?P.lOn:$('lOn').checked){const w=num('lw');Pp=num('lp');x0=num('lx');Wr=w+2*b;
+  if(!(w>0&&Pp>0))lmsg='Informe largura e avanço da ala.';
+  else if(Wr>B+1e-9)lmsg='A ala (com beiral) não pode ser mais larga que a casa principal ('+f(B)+' m com beiral).';
+  else if(x0+Wr>A+1e-9)lmsg='A ala passa do lado direito da casa. Diminua a distância ou a largura.';
+  else lok=true}
+ const Bt=B+(lok?Pp:0);
+ // contorno do telhado
+ const out=lok?[[0,0],[A,0],[A,B],[x0+Wr,B],[x0+Wr,B+Pp],[x0,B+Pp],[x0,B],[0,B]]:[[0,0],[A,0],[A,B],[0,B]];
+ out.forEach((p,j)=>{const q=out[(j+1)%out.length];ln('COBERTURA',p[0],p[1],q[0],q[1])});
+ // paredes
+ if(b>0){const yb=B-b;ln('PAREDE',b,b,A-b,b);ln('PAREDE',A-b,b,A-b,yb);ln('PAREDE',b,b,b,yb);
+  if(lok){const xl=x0+b,xr=x0+Wr-b,ye=B-b+Pp;ln('PAREDE',b,yb,xl,yb);ln('PAREDE',xr,yb,A-b,yb);ln('PAREDE',xl,yb,xl,ye);ln('PAREDE',xl,ye,xr,ye);ln('PAREDE',xr,ye,xr,yb)}
+  else ln('PAREDE',b,yb,A-b,yb)}
+ let ridge=0,hips=0,h=0,eave=0,rake=0,topo=0,valley=0;const ar=[];
+ const xa=lok?(x0>A-x0-Wr?x0/2:(x0+Wr+A)/2):A/2;
+ if(tp==='1'){h=i*B;eave=A;topo=A;rake=2*B*k;ar.push([xa,B/2,0,1])}
+ else if(tp==='2'){h=i*B/2;ridge=A;eave=2*A;rake=4*(B/2)*k;ln('CUMEEIRA',0,B/2,A,B/2);
+  T.push({ly:'TEXTO',x:A/2,y:B/2-ts*.6,t:'CUMEEIRA',s:ts*.8,a:'m'});ar.push([A/2,B/4,0,-1],[xa,3*B/4,0,1])}
+ else{h=i*m/2;const hl=Math.sqrt(2*(m/2)**2+h*h);hips=4*hl;eave=2*(A+B);
+  let p1,p2;
+  if(A>=B){p1=[B/2,B/2];p2=[A-B/2,B/2];ridge=A-B;
+   ln('ESPIGAO',0,0,...p1);ln('ESPIGAO',0,B,...p1);ln('ESPIGAO',A,0,...p2);ln('ESPIGAO',A,B,...p2)}
+  else{p1=[A/2,A/2];p2=[A/2,B-A/2];ridge=B-A;
+   ln('ESPIGAO',0,0,...p1);ln('ESPIGAO',A,0,...p1);ln('ESPIGAO',0,B,...p2);ln('ESPIGAO',A,B,...p2)}
+  if(ridge>0.01){ln('CUMEEIRA',...p1,...p2);T.push({ly:'TEXTO',x:(p1[0]+p2[0])/2+(A<B?ts*.7:0),y:(p1[1]+p2[1])/2-(A>=B?ts*.6:0),t:'CUMEEIRA',s:ts*.8,a:A<B?'s':'m'})}
+  T.push({ly:'TEXTO',x:m/4+ts*.5,y:m/4,t:'ESPIGÃO',s:ts*.7,a:'s'});
+  ar.push([A/2,m/5,0,-1],[xa,B-m/5,0,1],[m/5,B/2,-1,0],[A-m/5,B/2,1,0])}
+ // ala: cumeeira própria + águas-furtadas
+ let hw=0;
+ if(lok){const xm=x0+Wr/2,ya=B-Wr/2;hw=i*Wr/2;
+  ln('CUMEEIRA',xm,ya,xm,B+Pp);ridge+=Pp+Wr/2;
+  ln('AGUAFURTADA',x0,B,xm,ya);ln('AGUAFURTADA',x0+Wr,B,xm,ya);
+  const vl=Math.sqrt(2*(Wr/2)**2+hw*hw);valley=2*vl;
+  eave+=2*Pp-Wr;rake+=Wr*k;
+  T.push({ly:'TEXTO',x:x0-ts*.3,y:B-Wr/4+ts*.3,t:'ÁGUA-FURTADA',s:ts*.7,a:'e'});
+  ar.push([x0+Wr/4,B+Pp/2,-1,0,Wr*.32],[x0+3*Wr/4,B+Pp/2,1,0,Wr*.32])}
+ // setas de caimento
+ const al=Math.min(1.4,m*.16);
+ ar.forEach(([x,y,dx,dy,mx])=>{const a=Math.min(al,mx||al),x1=x-dx*a/2,y1=y-dy*a/2,x2=x+dx*a/2,y2=y+dy*a/2,hs=a*.24;
+  const q1=[x2-dx*hs+dy*hs*.6,y2-dy*hs-dx*hs*.6],q2=[x2-dx*hs-dy*hs*.6,y2-dy*hs+dx*hs*.6];
+  ln('SETAS',x1,y1,x2,y2);ln('SETAS',x2,y2,...q1);ln('SETAS',x2,y2,...q2);Pg.push([x2,y2,...q1,...q2]);
+  const tx=dx?x:x+ts*.4,ty=dx?y-ts*.55:y;T.push({ly:'TEXTO',x:tx,y:ty,t:'i='+f(i*100,0)+'%',s:ts*.7,a:dx?'m':'s'})});
+ // cotas
+ const g=ts*1.6;
+ const dimH=(x1,x2,y,t)=>{ln('COTAS',x1,y,x2,y);ln('COTAS',x1,y-g*.3,x1,y+g*.3);ln('COTAS',x2,y-g*.3,x2,y+g*.3);T.push({ly:'COTAS',x:(x1+x2)/2,y:y-g*.22,t,s:ts*.8,a:'m'})};
+ const dimV=(y1,y2,x,t)=>{ln('COTAS',x,y1,x,y2);ln('COTAS',x-g*.3,y1,x+g*.3,y1);ln('COTAS',x-g*.3,y2,x+g*.3,y2);T.push({ly:'COTAS',x:x+g*.3,y:(y1+y2)/2+ts*.3,t,s:ts*.8,a:'s'})};
+ if(b>0){dimH(b,A-b,Bt+g,f(c)+' (casa)');dimV(b,B-b,A+g,f(l)+' (casa)')}
+ dimH(0,A,Bt+g*2.2,f(A)+' (total)');dimV(0,Bt,A+g*3.6,f(Bt)+' (total)');
+ if(lok)T.push({ly:'TEXTO',x:x0+Wr/2,y:B+Pp-ts*.5,t:'ala '+f(num('lw'))+' × '+f(Pp),s:ts*.7,a:'m'});
+ if(b>0)T.push({ly:'TEXTO',x:b/2+ts*.2,y:-ts*.4,t:'beiral '+f(b)+' m',s:ts*.7,a:'s'});
+ // carimbo
+ const area=(A*B+(lok?Wr*Pp:0))*k;
+ const by=Bt+g*3.6,obra=$('obra').value.trim()||'—';
+ ln('CARIMBO',0,by,A+g*6,by);
+ T.push({ly:'CARIMBO',x:0,y:by+ts*1.4,t:'PLANTA DE COBERTURA — TELHA SHINGLE ('+(P.label||NM[tp]+(lok?', em L':''))+')'+($('refOn').checked?' — REFORMA':''),s:ts,a:'s',bold:1});
+ T.push({ly:'CARIMBO',x:0,y:by+ts*2.7,t:'Obra: '+obra,s:ts*.8,a:'s'});
+ T.push({ly:'CARIMBO',x:0,y:by+ts*3.9,t:'Área inclinada '+f(area)+' m² · inclinação '+f(i*100,0)+'% ('+f(Math.atan(i)*180/Math.PI,1)+'°) · cotas em metros',s:ts*.8,a:'s'});
+ T.push({ly:'CARIMBO',x:0,y:by+ts*5.1,t:assinatura(),s:ts*.8,a:'s'});
+ const lbl=P.label||(NM[tp]+(lok?' em L':''));
+ return{kind:'casa',lbl,desc:lbl+' · casa '+f(c)+' × '+f(l)+' m · beiral '+f(b)+' m · inclinação '+f(i*100,0)+'%',A,B,Bt,c,l,b,i,k,m,M,h,hw,ridge,hips,eave,rake,topo,valley,lok,lmsg,L,T,P:Pg,ts,g,by,out,area,ok:c>0&&l>0};
+}
+
+
+// ---------- utilidades de desenho ----------
+function canvas(M){
+ const L=[],T=[],P=[],ts=Math.min(.55,Math.max(.16,M*.026)),g=ts*1.6;
+ const ln=(ly,x1,y1,x2,y2)=>L.push({ly,x1,y1,x2,y2});
+ const dimH=(x1,x2,y,t)=>{ln('COTAS',x1,y,x2,y);ln('COTAS',x1,y-g*.3,x1,y+g*.3);ln('COTAS',x2,y-g*.3,x2,y+g*.3);T.push({ly:'COTAS',x:(x1+x2)/2,y:y-g*.22,t,s:ts*.8,a:'m'})};
+ const arrow=(x,y,dx,dy,a,lab)=>{const n=Math.hypot(dx,dy)||1;dx/=n;dy/=n;const x1=x-dx*a/2,y1=y-dy*a/2,x2=x+dx*a/2,y2=y+dy*a/2,hs=a*.26;
+  const q1=[x2-dx*hs+dy*hs*.6,y2-dy*hs-dx*hs*.6],q2=[x2-dx*hs-dy*hs*.6,y2-dy*hs+dx*hs*.6];
+  ln('SETAS',x1,y1,x2,y2);ln('SETAS',x2,y2,...q1);ln('SETAS',x2,y2,...q2);P.push([x2,y2,...q1,...q2]);
+  if(lab)T.push({ly:'TEXTO',x:x1-dx*ts*.9,y:y1-dy*ts*.9+ts*.3,t:lab,s:ts*.65,a:'m'})};
+ const stamp=(A,by,title,info)=>{const obra=$('obra').value.trim()||'—';ln('CARIMBO',0,by,A+g*6,by);
+  T.push({ly:'CARIMBO',x:0,y:by+ts*1.4,t:title+($('refOn').checked?' — REFORMA':''),s:ts,a:'s',bold:1});
+  T.push({ly:'CARIMBO',x:0,y:by+ts*2.7,t:'Obra: '+obra,s:ts*.8,a:'s'});
+  T.push({ly:'CARIMBO',x:0,y:by+ts*3.9,t:info,s:ts*.8,a:'s'});
+  T.push({ly:'CARIMBO',x:0,y:by+ts*5.1,t:assinatura(),s:ts*.8,a:'s'})};
+ return{L,T,P,ts,g,ln,dimH,arrow,stamp};
+}
+
+// ---------- chalé em A ----------
+function geoChale(){
+ const B=num('chB'),C=num('chC'),H=num('chH'),bf=num('chBf');
+ if(!(B>0&&C>0&&H>0))return{ok:false};
+ const d=geo({tipo:'2',comp:C+2*bf,larg:B,beiral:0,incl:2*H/B*100,lOn:false,label:'chalé em A'});
+ const sl=Math.hypot(B/2,H),emp=$('chEmp').checked?B*H:0;
+ d.kind='chale';d.area+=emp;d.lbl='Chalé em A';
+ d.desc=`Chalé em A · base ${f(B)} m × ${f(C)} m · altura ${f(H)} m · inclinação ${f(2*H/B*100,0)}% (${f(Math.atan(2*H/B)*180/Math.PI,1)}°)`+(emp?` · empenas revestidas (${f(emp)} m²)`:'');
+ d.k3={v:f(sl,2)+' m',l:'caimento de cada lado'};
+ d.escopoX=emp?['Revestimento das empenas em shingle']:[];
+ return d;
+}
+
+// ---------- domo geodésico ----------
+function geodesic(n){
+ const p=(1+Math.sqrt(5))/2,a=Math.atan(1/p),ca=Math.cos(a),sa=Math.sin(a);
+ const V0=[[-1,p,0],[1,p,0],[-1,-p,0],[1,-p,0],[0,-1,p],[0,1,p],[0,-1,-p],[0,1,-p],[p,0,-1],[p,0,1],[-p,0,-1],[-p,0,1]];
+ const F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+ const nz=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};
+ const W=V0.map(([x,y,z])=>nz([x,y*ca-z*sa,y*sa+z*ca]));
+ const V=[],idx=new Map(),T=[];
+ const vid=v=>{v=nz(v);const k=v.map(x=>x.toFixed(5)).join();if(!idx.has(k)){idx.set(k,V.length);V.push(v)}return idx.get(k)};
+ F.forEach(([ia,ib,ic])=>{const A=W[ia],B=W[ib],C=W[ic],pt=(i,j)=>[0,1,2].map(q=>(A[q]*(n-i-j)+B[q]*i+C[q]*j)/n);
+  for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){T.push([vid(pt(i,j)),vid(pt(i+1,j)),vid(pt(i,j+1))]);if(i+j<n-1)T.push([vid(pt(i+1,j)),vid(pt(i+1,j+1)),vid(pt(i,j+1))])}});
+ return{V,T};
+}
+function geoDomo(){
+ const Dm=num('dmD'),fr=+$('dmF').value,nV=+$('dmV').value,ab=num('dmAb'),port=$('dmPort').checked;
+ if(!(Dm>0))return{ok:false};
+ const R=Dm/2,z0=R-fr*Dm,{V,T:tr}=geodesic(nV),S=V.map(v=>v.map(x=>x*R));
+ const keep=tr.filter(t=>(S[t[0]][2]+S[t[1]][2]+S[t[2]][2])/3>z0+1e-6);
+ let area=0,lowA=0;const E=new Map(),used=new Set(),imin=num('iMin')/100||0.167;
+ keep.forEach(t=>{const [a,b,c]=t.map(i=>S[i]),u=[0,1,2].map(q=>b[q]-a[q]),w=[0,1,2].map(q=>c[q]-a[q]);
+  const nx=u[1]*w[2]-u[2]*w[1],ny=u[2]*w[0]-u[0]*w[2],nzz=u[0]*w[1]-u[1]*w[0],ta=Math.hypot(nx,ny,nzz)/2;area+=ta;
+  if(Math.hypot(nx,ny)<imin*Math.abs(nzz))lowA+=ta;
+  [[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]].forEach(([i,j])=>{const k=i<j?i+'-'+j:j+'-'+i;E.set(k,(E.get(k)||0)+1)});t.forEach(i=>used.add(i))});
+ let zmin=1e9,zmax=-1e9,rb=0;used.forEach(i=>{const v=S[i];zmin=Math.min(zmin,v[2]);zmax=Math.max(zmax,v[2]);rb=Math.max(rb,Math.hypot(v[0],v[1]))});
+ const hReal=zmax-zmin;
+ const pw=num('ptW'),ph=num('ptH'),pp=num('ptP'),pok=port&&pw>0&&ph>0&&pp>0,sl=Math.hypot(pw/2,ph);
+ const Bt=2*R+(pok?pp:0),cv=canvas(Math.max(2*R,Bt)),{L,T,P,ts,g,ln,dimH,arrow,stamp}=cv;
+ const X=v=>v[0]+R,Y=v=>R-v[1];
+ let ar=0,base=0;
+ E.forEach((cnt,k)=>{const [i,j]=k.split('-').map(Number),a=S[i],b=S[j],len=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  if(cnt===2){ar+=len;ln('ARESTA',X(a),Y(a),X(b),Y(b))}else{base+=len;ln('COBERTURA',X(a),Y(a),X(b),Y(b))}});
+ const out=[];for(let q=0;q<64;q++){const t=q/64*2*Math.PI;out.push([R+rb*Math.cos(t),R+rb*Math.sin(t)])}
+ for(let q=0;q<64;q++){const a=out[q],b=out[(q+1)%64];ln('PAREDE',...a,...b)}
+ for(let q=0;q<4;q++){const t=Math.PI/4+q*Math.PI/2;arrow(R+Math.cos(t)*rb*.62,R+Math.sin(t)*rb*.62,Math.cos(t),Math.sin(t),Math.min(1.2,rb*.25))}
+ T.push({ly:'TEXTO',x:R,y:R-ts*.6,t:'TOPO',s:ts*.75,a:'m',bold:1});
+ let pa=0,ridge=0,valley=0,eave=base,rake=0;
+ if(pok){const yb=R+rb*Math.cos(Math.asin(Math.min(1,pw/2/rb))),y2=R+rb+pp,xl=R-pw/2,xr=R+pw/2,yv=yb-pw*.45;
+  ln('COBERTURA',xl,yb,xl,y2);ln('COBERTURA',xl,y2,xr,y2);ln('COBERTURA',xr,y2,xr,yb);
+  ln('CUMEEIRA',R,yv,R,y2);ln('AGUAFURTADA',xl,yb,R,yv);ln('AGUAFURTADA',xr,yb,R,yv);
+  T.push({ly:'TEXTO',x:xr+ts*.4,y:y2-ts*.3,t:'ENTRADA EM A',s:ts*.65,a:'s'});
+  const ext=y2-yb;pa=2*ext*sl;ridge=ext;valley=2*Math.hypot(pw/2,ph*.6);eave+=2*ext-pw;rake=2*sl;
+  out.splice(0,out.length,...out)}
+ dimH(R-rb,R+rb,Bt+g,'Ø '+f(2*rb)+' (base)');
+ dimH(0,2*R,Bt+g*2.2,'Ø '+f(Dm)+' (domo)');
+ const telha=Math.max(0,area-ab)+pa,by=Bt+g*3.6;
+ const frL={0.5:'1/2',0.625:'5/8',0.375:'3/8'}[fr]||fr;
+ stamp(2*R,by,'PLANTA DE COBERTURA — DOMO GEODÉSICO '+nV+'V '+frL+(pok?' COM ENTRADA EM A':''),
+  'Área de telha '+f(telha)+' m² · altura '+f(hReal)+' m · '+keep.length+' triângulos · '+f(ar,1)+' m de arestas · cotas em metros');
+ const cap=$('dmCap').checked;
+ return{kind:'domo',lbl:'Domo geodésico '+nV+'V '+frL,ok:true,A:2*R,Bt,by,ts,g,L,T,P,out,area:telha,ridge,hips:cap?ar:0,valley,eave,rake,topo:0,
+  desc:`Domo geodésico ${nV}V ${frL} · Ø ${f(Dm)} m · altura ${f(hReal)} m · ${keep.length} triângulos · descontados ${f(ab)} m² de vidros e porta`+(pok?` · entrada em A ${f(pw)} × ${f(ph)} m`:''),
+  osbF:1.15,hipLbl:'arestas',lowA,k3:{v:f(ar,1)+' m',l:'arestas do domo'},msg:`Área da casca ${f(area)} m² − ${f(ab)} m² de vidros/porta`+(pok?` + ${f(pa)} m² da entrada`:'')+`. Base com Ø ${f(2*rb)} m.`+(lowA>0?` Atenção: ${f(lowA)} m² do topo ficam abaixo da inclinação mínima da telha — a lista já inclui manta autoadesiva de reforço.`:''),
+  extra:[...(lowA>0?[['Manta autoadesiva no topo (abaixo da inclinação mínima)',up(lowA*1.15/18.2),'rolo',`${f(lowA)} m² do topo com inclinação menor que ${f(imin*100,1)}% — reforço sob as telhas`]]:[]),...(cap?[]:[['Arestas entre triângulos (recorte das telhas)',f(ar,1),'m','acabamento com recorte; sobra já considerada na perda de 20%']]),['Chapéu / saída de ventilação no topo',1,'un','1 por domo']],escopoX:['Acabamento das arestas entre os triângulos do domo','Recortes e vedação junto aos vidros e à porta']};
+}
+
+// ---------- pirâmide de n lados ----------
+function geoPira(){
+ const n=+$('piN').value,sd=num('piS'),H=num('piH');
+ if(!(sd>0&&H>0))return{ok:false};
+ const Rc=sd/(2*Math.sin(Math.PI/n)),ap=sd/(2*Math.tan(Math.PI/n)),sl=Math.hypot(ap,H),hip=Math.hypot(Rc,H),i=H/ap;
+ const cv=canvas(2*Rc),{L,T,P,ts,g,ln,dimH,arrow,stamp}=cv;
+ const vs=[];for(let k=0;k<n;k++){const t=Math.PI/2+Math.PI/n+2*Math.PI*k/n;vs.push([Rc+Rc*Math.cos(t),Rc+Rc*Math.sin(t)])}
+ const ys=vs.map(v=>v[1]),ymax=Math.max(...ys),ymin=Math.min(...ys),xs=vs.map(v=>v[0]),xmin=Math.min(...xs),xmax=Math.max(...xs);
+ const sh=vs.map(v=>[v[0]-xmin,v[1]-ymin]),W=xmax-xmin,Hh=ymax-ymin,cx=Rc-xmin,cy=Rc-ymin;
+ sh.forEach((v,k)=>{const w=sh[(k+1)%n];ln('COBERTURA',...v,...w);ln('ESPIGAO',cx,cy,...v)});
+ sh.forEach((v,k)=>{const w=sh[(k+1)%n],mx=(v[0]+w[0])/2,my=(v[1]+w[1])/2;arrow(cx+(mx-cx)*.55,cy+(my-cy)*.55,mx-cx,my-cy,Math.min(1,ap*.35),k===0?'i='+f(i*100,0)+'%':'')});
+ T.push({ly:'TEXTO',x:cx,y:cy-ts*.5,t:'PONTA',s:ts*.7,a:'m',bold:1});
+ const bot=sh.filter(v=>Math.abs(v[1]-Hh)<1e-6).map(v=>v[0]).sort((a,b)=>a-b);
+ if(bot.length===2)dimH(bot[0],bot[1],Hh+g,f(sd)+' (lado)');
+ dimH(0,W,Hh+g*2.2,f(W)+' (total)');
+ const area=n*sd*sl/2,by=Hh+g*3.6;
+ stamp(W,by,'PLANTA DE COBERTURA — PIRÂMIDE DE '+n+' LADOS','Área inclinada '+f(area)+' m² · inclinação '+f(i*100,0)+'% ('+f(Math.atan(i)*180/Math.PI,1)+'°) · espigões '+f(hip)+' m cada');
+ return{kind:'pira',lbl:'Pirâmide de '+n+' lados',ok:true,A:W,Bt:Hh,by,ts,g,L,T,P,out:sh,area,ridge:0,hips:n*hip,valley:0,eave:n*sd,rake:0,topo:0,
+  desc:`Pirâmide de ${n} lados · lado ${f(sd)} m · altura ${f(H)} m · inclinação ${f(i*100,0)}% (${f(Math.atan(i)*180/Math.PI,1)}°)`,
+  k3:{v:f(n*hip,1)+' m',l:'espigões'},msg:i<0.3?'Inclinação baixa para shingle: confira o mínimo no manual do fabricante.':`Cada espigão mede ${f(hip)} m. Inclinação de ${f(Math.atan(i)*180/Math.PI,1)}°.`,
+  extra:[['Arremate da ponta (ponteira / chapéu)',1,'un','1 por pirâmide']],escopoX:['Acabamento dos espigões e arremate da ponta']};
+}
+function build(){
+ const d=fmt==='chale'?geoChale():fmt==='domo'?geoDomo():fmt==='pira'?geoPira():geo();
+ const q=Math.max(1,Math.round(num('qN')||1));d.q=q;
+ if(d.ok&&q>1){d.unitArea=d.area;['area','ridge','hips','valley','eave','rake','topo','lowA'].forEach(k=>{if(typeof d[k]==='number')d[k]*=q});
+  d.extra=(d.extra||[]).map(r=>{const v=qn(r[1]);return isNaN(v)?r:[r[0],typeof r[1]==='number'?r[1]*q:f(v*q,1),r[2],r[3]+` × ${q} unidades`]});
+  d.desc+=` · ${q} unidades iguais (planta de 1 unidade, ${f(d.unitArea,1)} m² cada)`;d.lbl+=` — ${q} unidades`;
+  if(d.k3&&fmt!=='chale'){const v=qn(d.k3.v);if(!isNaN(v))d.k3={v:f(v*q,1)+' m',l:d.k3.l+' (total)'}}}
+ return d;
+}
+function carga(d){
+ const kg=num('kgT')+7.08+16.4/40,tot=kg*d.area;
+ const OLD={'Telha cerâmica':45,'Telha de concreto':50,'Fibrocimento':18,'Telha metálica':6,'Shingle antigo':17};
+ const old=$('refOn').checked?OLD[$('telAnt').value]:null;
+ return{kg,tot,old,txt:`Peso da cobertura nova: <b>${f(kg,1)} kg/m²</b> (telha ${f(num('kgT'),2)} + OSB 7,08 + subcobertura 0,41) — cerca de <b>${f(tot/1000,2)} t</b> no total.`+(old?` O telhado atual (${esc($('telAnt').value.toLowerCase())}) pesa cerca de ${old} kg/m²: a cobertura nova fica ${kg<old?'<b>'+f((1-kg/old)*100,0)+'% mais leve</b>':'mais pesada — confira a estrutura'}.`:'')+' Confirme a estrutura de madeira com um responsável técnico.'};
+}
+function orc(d,R){
+ const items=R.map(r=>{const k=r[0].replace(/\s*\(.*$/,''),q=qn(r[1]);return{k,n:r[0],q,u:r[2],p:+precos[k]||0,ok:!isNaN(q)&&!r[4]}}).filter(x=>x.ok);
+ const mat=items.reduce((a,x)=>a+x.q*x.p,0),mo=d.area*num('moM2'),ret=$('refOn').checked?d.area*num('moRet'):0,out=num('desl');
+ const sub=mat+mo+ret+out,mg=sub*num('bdi')/100,tot=sub+mg,ent=tot*Math.min(100,num('ent'))/100,dias=Math.max(1,Math.ceil(d.area/(num('prod')||25)))+($('refOn').checked?Math.ceil(d.area/((num('prod')||25)*2)):0);
+ return{items,mat,mo,ret,out,sub,mg,tot,ent,sal:tot-ent,dias,val:num('valid')||15};
+}
+
+const STY={COBERTURA:'stroke:var(--draw);stroke-width:2.4',PAREDE:'stroke:var(--mute);stroke-width:1;stroke-dasharray:6 4',
+ CUMEEIRA:'stroke:var(--cu);stroke-width:2.6',ESPIGAO:'stroke:var(--cu);stroke-width:1.8',AGUAFURTADA:'stroke:var(--valley);stroke-width:2.4;stroke-dasharray:10 3 2 3',
+ SETAS:'stroke:var(--draw);stroke-width:1.3',ARESTA:'stroke:var(--cu);stroke-width:1.1',COTAS:'stroke:var(--mute);stroke-width:.9',CARIMBO:'stroke:var(--draw);stroke-width:1.2'};
+const FILE={'var(--draw)':'#1f2a35','var(--mute)':'#5d6168','var(--cu)':'#a9471f','var(--ink)':'#1b1e22','var(--valley)':'#1f5f8b'};
+
+function svgStr(d,forFile,clean){
+ const pad=d.ts*2,w=d.A+d.g*6+pad*2,hh=d.by+d.ts*6+pad*2;
+ const c=s=>forFile?s.replace(/var\(--[a-z]+\)/g,m=>FILE[m]||m):s;
+ let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${w} ${hh}"${forFile?` width="${Math.round(w*60)}" height="${Math.round(hh*60)}"`:''}>`;
+ if(forFile)o+=`<rect x="${-pad}" y="${-pad}" width="${w}" height="${hh}" fill="#fff"/>`;
+ o+=`<polygon class="dr" points="${d.out.map(p=>p.join(',')).join(' ')}" style="${c('fill:var(--cu);fill-opacity:.07')}"/>`;
+ o+=d.L.filter(l=>!(clean&&l.ly==='COTAS')).map(l=>`<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" style="${c(STY[l.ly])};stroke-linecap:round" vector-effect="non-scaling-stroke"/>`).join('');
+ o+=d.P.map(p=>`<polygon points="${p.join(' ')}" style="${c('fill:var(--draw)')}"/>`).join('');
+ o+=d.T.filter(t=>!(clean&&t.ly==='COTAS')).map(t=>`<text x="${t.x}" y="${t.y}" font-size="${t.s}" text-anchor="${t.a==='m'?'middle':t.a==='e'?'end':'start'}" style="${c('fill:'+(t.ly==='COTAS'?'var(--mute)':'var(--ink)'))};font-family:Inter,Arial,sans-serif;font-weight:${t.bold?700:500}">${esc(t.t)}</text>`).join('');
+ return o+'</svg>';
+}
+
+function dxf(d){
+ const o=['0','SECTION','2','ENTITIES'];const n=v=>(+v).toFixed(4);
+ d.L.forEach(l=>o.push('0','LINE','8',l.ly,'10',n(l.x1),'20',n(-l.y1),'30','0','11',n(l.x2),'21',n(-l.y2),'31','0'));
+ d.T.forEach(t=>{o.push('0','TEXT','8',t.ly,'10',n(t.x),'20',n(-t.y),'30','0','40',n(t.s),'1',t.t);if(t.a==='m'||t.a==='e')o.push('72',t.a==='m'?'1':'2','11',n(t.x),'21',n(-t.y),'31','0')});
+ o.push('0','ENDSEC','0','EOF');return o.join('\r\n');
+}
+
+function mats(d){
+ const p=num('perda')/100,R=[];
+ if($('refOn').checked){
+  R.push(['Retirada do telhado existente ('+$('telAnt').value.toLowerCase()+')',f(d.area),'m²','área do telhado a remover','ref']);
+  const md=$('madeira').value;
+  if(md==='total')R.push(['Novo madeiramento / estrutura',f(d.area),'m²','área do telhado — dimensionar a estrutura','ref']);
+  else if(md==='parcial')R.push(['Troca parcial do madeiramento','a definir','','quantificar na vistoria (ver fotos)','ref']);
+  else R.push(['Revisão do madeiramento','a definir','','conferir apoios, caibros e fixações na vistoria','ref']);
+  R.push(['Caçamba de entulho','a definir','','depende do telhado retirado','ref']);
+ }
+ const pac=up(d.area*(1+p)/(num('m2pac')||1));
+ R.push(['Telha shingle',pac,'pacote',`${f(d.area)} m² + ${f(p*100,0)}% de perda ÷ ${f(num('m2pac'))} m²/pacote`]);
+ const of=d.osbF||1.08;R.push(['Chapa OSB (base)',up(d.area*of/(num('m2osb')||1)),'chapa',`área + ${f((of-1)*100,0)}% de recortes ÷ ${f(num('m2osb'))} m²/chapa`]);
+ R.push(['Subcobertura (manta/feltro)',up(d.area*1.1/(num('m2sub')||1)),'rolo',`área + 10% de transpasse ÷ ${f(num('m2sub'),0)} m²/rolo`]);
+ const lin=d.ridge+d.hips;
+ const hl=d.hipLbl||'espigão',pt=[];if(d.ridge>0)pt.push(`${f(d.ridge)} m de cumeeira`);if(d.hips>0)pt.push(`${f(d.hips)} m de ${hl}`);
+ if(lin>0)R.push([d.kind==='domo'?'Telha para acabamento das arestas e cumeeira':'Telha para cumeeira/espigão',up(lin/(num('mcum')||1)),'pacote',pt.join(' + ')+` ÷ ${f(num('mcum'),1)} m/pacote`]);
+ if($('vent').checked&&d.ridge>0&&(d.kind==='casa'||d.kind==='chale'))R.push(['Cumeeira de ventilação (1,00 m)',up(d.ridge),'peça',`${f(d.ridge)} m de cumeeira`]);
+ const af=d.valley+num('af');
+ if(af>0)R.push(['Manta autoadesiva p/ água-furtada (20 × 0,91 m)',up(af/20),'rolo',(d.valley?`${f(d.valley)} m ${d.kind==='domo'?'do encontro com a entrada':'da ala em L'}`:'')+(d.valley&&num('af')?' + ':'')+(num('af')?`${f(num('af'))} m informados`:'')+' ÷ 20 m/rolo']);
+ R.push([d.kind==='domo'?'Pingadeira / arremate da base':'Pingadeira / rufo de beiral',f(d.eave),'m',`${up(d.eave/3)} barras de 3 m`]);
+ R.push(['Telha de início (arranque)',f(d.eave),'m','ao longo dos beirais — cortada das telhas ou peça própria da linha']);
+ if(d.rake>0)R.push(['Arremate lateral (empena)',f(d.rake),'m',`${up(d.rake/3)} barras de 3 m`]);
+ if(d.topo>0)R.push(['Rufo de topo (1 água)',f(d.topo),'m',`${up(d.topo/3)} barras de 3 m`]);
+ R.push(['Prego para telha shingle',up(d.area*num('kgm2')),'kg',`${f(num('kgm2'))} kg/m² (estimativa)`]);
+ if(lin>0)R.push(['Prego para cumeeira',up(lin/10),'kg','1 kg a cada 10 m de cumeeira']);
+ R.push(['Adesivo asfáltico (vedação)',up(d.area/(d.kind==='domo'?20:30)),'tubo',`1 tubo a cada ${d.kind==='domo'?20:30} m² (estimativa)`]);
+ (d.extra||[]).forEach(x=>R.push(x));
+ return{R,pac,af};
+}
+
+function renderFotos(){
+ $('fotos').innerHTML=fotos.map((p,j)=>`<div class="ft"><img src="${esc(p.src)}" alt="Foto ${j+1}"><div class="in"><span class="n">Foto ${j+1}</span><input type="text" data-i="${j}" value="${esc(p.cap||'')}" placeholder="Legenda: o que aparece na foto" aria-label="Legenda da foto ${j+1}"><button type="button" data-del="${j}">Remover foto</button></div></div>`).join('');
+}
+
+function render(){
+ $('seg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tipo));
+ $('fmt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===fmt));
+ ['casa','chale','domo','pira'].forEach(k=>$(k+'Box').hidden=fmt!==k);$('portBox').hidden=!$('dmPort').checked;
+ $('ventRow').hidden=!(fmt==='casa'||fmt==='chale');
+ $('lBox').hidden=!$('lOn').checked;
+ const ref=$('refOn').checked;$('refBox').hidden=!ref;$('fotoSec').hidden=!ref;
+ const i=num('incl'),im=$('inclMsg');
+ const imn=num('iMin')||16.7;im.className='hint'+(i<imn?' b':i<imn*1.5?' w':'');
+ im.textContent=i<imn?`Abaixo da inclinação mínima da linha escolhida (${f(imn,1)}%). Não instale shingle assim.`:
+  i<imn*1.5?`Perto da inclinação mínima da linha (${f(imn,1)}%): use subcobertura reforçada, conforme o manual.`:
+  f(Math.atan(i/100)*180/Math.PI,1)+'° de inclinação.';
+ D=build();
+ const lm=$('lMsg');lm.className='hint'+(D.lmsg?' b':'');
+ lm.textContent=D.lmsg||(D.lok?'Água-furtada calculada: '+f(D.valley)+' m (2 linhas). Cumeeira da ala com '+f(D.hw)+' m de altura.':'');
+ $('dmMsg').textContent=fmt==='domo'&&D.msg?D.msg:'';$('piMsg').textContent=fmt==='pira'&&D.msg?D.msg:'';$('piMsg').className='hint'+(fmt==='pira'&&D.msg&&D.msg.startsWith('Inclinação baixa')?' b':'');
+ if(!D.ok){$('svg').innerHTML='';$('tab').tBodies[0].innerHTML='<tr><td colspan="4">Informe as medidas.</td></tr>';return}
+ const s=svgStr(D,false);
+ $('svg').setAttribute('viewBox',s.match(/viewBox="([^"]+)"/)[1]);$('svg').innerHTML=s.replace(/^<svg[^>]*>|<\/svg>$/g,'');
+ const {R,pac,af}=mats(D);
+ $('kArea').textContent=f(D.area,1)+' m²';$('kPac').textContent=pac;if(D.k3){$('kAf').textContent=D.k3.v;$('kAfL').textContent=D.k3.l}else{$('kAf').textContent=f(af,1)+' m';$('kAfL').textContent='água-furtada'}
+ $('tab').tBodies[0].innerHTML=R.map(r=>`<tr${r[4]?' class="ref"':''}><td>${esc(r[0])}</td><td class="q">${esc(r[1])}</td><td class="u">${esc(r[2])}</td><td class="base">${esc(r[3])}</td></tr>`).join('');
+ $('peso').innerHTML=carga(D).txt;
+ renderOrc(R);
+ save();
+}
+function renderOrc(R){
+ const o=orc(D,R);
+ $('ptab').tBodies[0].innerHTML=o.items.map(x=>`<tr><td>${esc(x.n)}</td><td class="q">${esc(f(x.q,x.q%1?2:0))} ${esc(x.u)}</td><td><input type="number" step="0.01" min="0" data-k="${esc(x.k)}" value="${x.p||''}" placeholder="0,00" aria-label="Preço de ${esc(x.n)}"></td><td class="q">${x.p?esc(f(x.q*x.p)):'—'}</td></tr>`).join('');
+ updTot(o);
+}
+function updTot(o){
+ $('kTot').textContent=brl(o.tot);
+ $('otab').innerHTML=[['Materiais',o.mat],['Mão de obra ('+f(D.area,1)+' m²)',o.mo],...(o.ret?[['Retirada do telhado antigo',o.ret]]:[]),['Frete, deslocamento e outros',o.out],['Margem / BDI ('+f(num('bdi'),0)+'%)',o.mg]].map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(brl(r[1]))}</td></tr>`).join('')+`<tr class="big"><td>Valor para o cliente</td><td>${esc(brl(o.tot))}</td></tr><tr><td>Entrada (${f(num('ent'),0)}%) · saldo na conclusão</td><td>${esc(brl(o.ent))} · ${esc(brl(o.sal))}</td></tr><tr><td>Prazo estimado de execução</td><td>${o.dias} dias úteis</td></tr>`;
+}
+
+$('ptab').addEventListener('input',e=>{const k=e.target.dataset.k;if(k==null)return;const v=parseFloat(e.target.value);if(v>0)precos[k]=v;else delete precos[k];saveP();const row=e.target.closest('tr'),R=mats(D).R,o=orc(D,R),it=o.items.find(x=>x.k===k);if(row&&it)row.cells[3].textContent=it.p?f(it.q*it.p):'—';updTot(o)});
+$('linha').addEventListener('change',()=>{const L=LINHAS[$('linha').value];if(L){$('m2pac').value=L[0];$('kgT').value=L[1];$('iMin').value=L[2]}render()});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tipo=b.dataset.t;$('perda').value=tipo==='4'?15:10;render()});
+$('fmt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fmt=b.dataset.f;$('perda').value={casa:tipo==='4'?15:10,chale:10,domo:20,pira:15}[fmt];render()});
+IDS.forEach(k=>$(k).addEventListener('input',render));CKS.forEach(k=>$(k).addEventListener('change',render));
+
+const msg=t=>{$('msg').textContent=t};
+// fotos
+function loadImg(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+async function addFiles(list){
+ const fs=[...list].filter(x=>/^image\//.test(x.type));if(!fs.length)return;
+ msg('Preparando '+fs.length+' foto(s)…');let ok=0;
+ for(const x of fs){try{fotos.push({src:await loadImg(x),cap:''});ok++}catch(e){}}
+ renderFotos();
+ msg(ok+' foto(s) adicionada(s).'+(saveF()?'':' Fotos demais para guardar neste navegador — baixe o relatório para não perder.'));
+}
+$('fIn').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+const dr=$('drop');
+dr.addEventListener('dragover',e=>{e.preventDefault();dr.classList.add('on')});
+dr.addEventListener('dragleave',()=>dr.classList.remove('on'));
+dr.addEventListener('drop',e=>{e.preventDefault();dr.classList.remove('on');addFiles(e.dataTransfer.files)});
+$('fotos').addEventListener('input',e=>{const j=e.target.dataset.i;if(j!=null&&fotos[j]){fotos[j].cap=e.target.value;saveF()}});
+$('fotos').addEventListener('click',e=>{const j=e.target.dataset.del;if(j!=null){fotos.splice(+j,1);saveF();renderFotos();msg('Foto removida.')}});
+
+// relatório
+function escopo(d){
+ const E=[];
+ if($('refOn').checked){E.push('Retirada do telhado existente e descarte do entulho');const md=$('madeira').value;
+  E.push(md==='total'?'Execução de novo madeiramento / estrutura da cobertura':md==='parcial'?'Substituição do madeiramento e da base comprometidos':'Revisão do madeiramento e das fixações')}
+ E.push('Base contínua em chapas de OSB');E.push('Subcobertura impermeável');E.push('Instalação das telhas shingle conforme manual do fabricante');
+ if(d.ridge+d.hips>0&&d.kind!=='domo'&&d.kind!=='pira')E.push(($('vent').checked&&d.ridge>0?'Cumeeira de ventilação':'Acabamento de cumeeira')+(d.hips?' e espigões':''));
+ if(d.valley+num('af')>0)E.push('Águas-furtadas com manta autoadesiva');
+ (d.escopoX||[]).forEach(x=>E.push(x));
+ E.push(d.kind==='domo'?'Pingadeira e arremate da base':'Rufos, pingadeiras e arremates laterais');E.push('Vedações com adesivo asfáltico');
+ return E;
+}
+function report(d,cli){
+ const {R}=mats(d),ref=$('refOn').checked,obra=$('obra').value.trim()||'Obra',hoje=new Date().toLocaleDateString('pt-BR');
+ const o=orc(d,R),cg=carga(d),rows=cli?'':R.map(r=>`<tr><td>${esc(r[0])}</td><td class="q">${esc(r[1])}</td><td>${esc(r[2])}</td><td class="b">${esc(r[3])}</td></tr>`).join('');
+ const refHtml=ref?`<h2>Reforma — vistoria</h2><p><b>Telhado existente:</b> ${esc($('telAnt').value)}<br><b>Madeiramento:</b> ${esc($('madeira').selectedOptions[0].textContent)}</p>${$('obs').value.trim()?`<p><b>Observações:</b><br>${esc($('obs').value.trim()).replace(/\n/g,'<br>')}</p>`:''}`+
+  (fotos.length?`<div class="g">${fotos.map((p,j)=>`<figure><img src="${esc(p.src)}" alt=""><figcaption><b>Foto ${j+1}.</b> ${esc(p.cap||'')}</figcaption></figure>`).join('')}</div>`:''):'';
+ return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Telhado shingle — ${esc(obra)}</title><style>
+body{font:14px/1.5 Arial,sans-serif;color:#1b1e22;max-width:900px;margin:24px auto;padding:0 18px}h1{font-size:24px;margin:0}h2{font-size:18px;margin:26px 0 8px;border-bottom:2px solid #1b1e22;padding-bottom:4px}
+.s{color:#5d6168;margin:4px 0 16px}svg{max-width:100%;height:auto;border:1px solid #ddd}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}td.q{text-align:right;font-weight:700;white-space:nowrap}td.b{color:#5d6168;font-size:12px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;break-inside:avoid}figure img{width:100%;border-radius:6px}figcaption{font-size:13px;margin-top:4px}
+.hd{display:flex;align-items:center;gap:14px;border-bottom:4px solid ${mkCor()};padding-bottom:10px;margin-bottom:14px}.hd img{max-height:64px;max-width:180px}.hd b{font-size:18px}.hd span{display:block;color:#5d6168;font-size:12px}
+.al{margin-top:20px;padding:12px 14px;border-left:5px solid ${mkCor()};background:#f5f5f6;font-weight:700;font-size:15px}.ft{margin-top:22px;color:#5d6168;font-size:12px}@media print{body{margin:0}}</style></head><body>
+${mkNome()?`<div class="hd">${MK.logo?`<img src="${esc(MK.logo)}" alt="">`:''}<div><b>${esc(mkNome())}</b><span>${esc((MK.cont||'').trim())}</span></div></div>`:''}<h1>${cli?'Relatório técnico':'Uso interno'} — telhado shingle — ${esc(obra)}</h1><p class="s">${cli?`${esc(d.lbl)} · área aproximada ${f(d.area,0)} m² · ${hoje}`:`${esc(d.desc)} · área ${f(d.area,1)} m² · ${hoje}`}</p>
+${svgStr(d,true,cli)}${refHtml}${cli?`<h2>Escopo dos serviços</h2><ul>${escopo(d).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${o.tot>0?`<h2>Investimento</h2><table><tr><td>Valor total do serviço (material e mão de obra)</td><td class="q">${esc(brl(o.tot))}</td></tr><tr><td>Entrada (${f(num('ent'),0)}%)</td><td class="q">${esc(brl(o.ent))}</td></tr><tr><td>Saldo na conclusão</td><td class="q">${esc(brl(o.sal))}</td></tr><tr><td>Prazo estimado de execução</td><td class="q">${o.dias} dias úteis</td></tr><tr><td>Validade da proposta</td><td class="q">${o.val} dias</td></tr></table>`:'<p>Materiais, quantidades e valores constam na proposta comercial.</p>'}
+<p>${cg.txt}</p>
+<p class="al">Antes de executar qualquer serviço, consulte um responsável técnico habilitado.</p>`:`<h2>Lista de material</h2><table><thead><tr><th>Item</th><th>Qtd.</th><th>Unid.</th><th>Base</th></tr></thead><tbody>${rows}</tbody></table>
+<p>${cg.txt}</p>${o.tot>0?`<h2>Custos e preço</h2><table>${o.items.filter(x=>x.p).map(x=>`<tr><td>${esc(x.n)}</td><td class="q">${esc(f(x.q,x.q%1?2:0))} ${esc(x.u)} × ${esc(brl(x.p))}</td><td class="q">${esc(brl(x.q*x.p))}</td></tr>`).join('')}<tr><td><b>Materiais</b></td><td></td><td class="q">${esc(brl(o.mat))}</td></tr><tr><td>Mão de obra</td><td></td><td class="q">${esc(brl(o.mo))}</td></tr>${o.ret?`<tr><td>Retirada</td><td></td><td class="q">${esc(brl(o.ret))}</td></tr>`:''}<tr><td>Frete e outros</td><td></td><td class="q">${esc(brl(o.out))}</td></tr><tr><td>Margem / BDI</td><td></td><td class="q">${esc(brl(o.mg))}</td></tr><tr><td><b>Valor para o cliente</b></td><td></td><td class="q">${esc(brl(o.tot))}</td></tr></table>`:''}
+<p class="al">Estimativa para orçamento. Confira as quantidades com o manual técnico do fabricante e com um responsável técnico antes de comprar e executar.</p>`}
+<p class="ft">${esc(assinatura())}${mkNome()?' · Calculadora Foster Tech Soluções':''}</p></body></html>`;
+}
+
+const slug=()=>($('obra').value.trim()||'obra').normalize('NFD').replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-').toLowerCase()||'obra';
+async function dl(name,data){if(!downloads)return;try{await downloads.save({filename:name,data});msg('Arquivo '+name+' enviado para download.')}catch(e){msg('O download não foi concluído.')}}
+$('bRel').addEventListener('click',()=>D&&D.ok&&dl('relatorio-telhado-'+slug()+'.html',report(D,true)));
+$('bRelI').addEventListener('click',()=>D&&D.ok&&dl('INTERNO-material-'+slug()+'.html',report(D,false)));
+$('bHide').addEventListener('click',()=>{const h=$('bHide').getAttribute('aria-pressed')!=='true';$('bHide').setAttribute('aria-pressed',h);$('bHide').textContent=h?'Mostrar lista':'Ocultar lista';$('matBox').hidden=h;$('hideMsg').hidden=!h;$('kPac').parentElement.hidden=h;$('orcSec').hidden=h});
+$('bDxf').addEventListener('click',()=>D&&D.ok&&dl('planta-cobertura-'+slug()+'.dxf',dxf(D)));
+$('bSvg').addEventListener('click',()=>D&&D.ok&&dl('planta-cobertura-'+slug()+'.svg',svgStr(D,true)));
+$('bCopy').addEventListener('click',async()=>{
+ if(!D||!D.ok)return;const {R}=mats(D);
+ const t=`*Telhado shingle — ${$('obra').value.trim()||'obra'}*${$('refOn').checked?' (reforma)':''}\n${D.desc}\nÁrea de telhado: ${f(D.area,1)} m²\n\n`+
+  R.map(r=>`• ${r[0]}: ${r[1]}${r[2]?' '+r[2]:''}`).join('\n')+`\n\n_Estimativa. Confirmar com o manual do fabricante e responsável técnico._`;
+ try{await navigator.clipboard.writeText(t);msg('Lista copiada. É só colar no WhatsApp.')}catch(e){msg('Não foi possível copiar neste navegador.')}
+});
+
+renderFotos();render();
+const blobDl={save:async({filename,data})=>{const b=new Blob([data],{type:/\.html$/.test(filename)?'text/html':/\.svg$/.test(filename)?'image/svg+xml':'application/dxf'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+/* marca */
+const mkIds={mkNome:'nome',mkResp:'resp',mkCont:'cont',mkCor:'cor'};
+const mkApply=()=>{$('topBrand').textContent=mkNome()?mkNome()+' · calculadora Foster Tech':'Foster Tech Soluções';$('mkPrev').innerHTML=MK.logo?`<img src="${esc(MK.logo)}" alt="Logo" style="max-height:48px;margin-top:8px">`:'Nenhum logo escolhido.';};
+Object.entries(mkIds).forEach(([id,k])=>{if(MK[k])$(id).value=MK[k];$(id).addEventListener('input',()=>{MK[k]=$(id).value;saveMK();mkApply();render()})});
+$('mkLogo').addEventListener('change',e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;const im=new Image(),r=new FileReader();r.onload=()=>{im.onload=()=>{const k=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);MK.logo=c.toDataURL('image/png');if(!saveMK())msg('Logo grande demais para guardar; use uma imagem menor.');mkApply()};im.src=r.result};r.readAsDataURL(fl)});
+$('mkLimpa').addEventListener('click',()=>{MK={};saveMK();Object.keys(mkIds).forEach(id=>$(id).value=id==='mkCor'?'#a9471f':'');mkApply();render()});
+mkApply();
+(async()=>{try{downloads=window.claude?await window.claude.use('downloads'):blobDl}catch(e){downloads=blobDl}
+ if(downloads){['bRel','bRelI','bDxf','bSvg'].forEach(k=>$(k).hidden=false);render()}})();
+}
+</script>
+</body>
+</html>
