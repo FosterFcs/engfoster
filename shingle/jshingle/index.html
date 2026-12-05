@@ -474,7 +474,7 @@ body.nosc{overflow:hidden}
     <button class="btn" id="bkOut" type="button">Exportar backup</button>
     <label class="btn" for="bkIn" style="display:inline-flex;align-items:center;margin:0">Importar backup</label><input id="bkIn" type="file" accept="application/json,.json" style="position:absolute;width:1px;height:1px;opacity:0">
    </div>
-   <p class="hint">Suporte Foster Tech Soluções · (24) 99209-6103 · comercial@fosterconstrucoes.com.br</p>
+   <p class="hint">Suporte Foster Tech Soluções · (24) 99209-6103 · comercial@engfoster.com.br</p>
   </section>
  </div>
 </main>
@@ -889,7 +889,7 @@ function naoInc(d){
  N.push('Serviços fora do escopo descrito');
  return N;
 }
-const FOSTER_CT='Av. Batista Borba, 401 – São Pedro – Santana de Parnaíba/SP<br>(24) 99209-6103 · (11) 93959-1627<br>comercial@fosterconstrucoes.com.br · www.fosterconstrucoes.com.br';
+const FOSTER_CT='Av. Batista Borba, 401 – São Pedro – Santana de Parnaíba/SP<br>(24) 99209-6103 · (11) 93959-1627<br>comercial@engfoster.com.br · engfoster.com.br';
 function opcoes(o){if(!$('opOn').checked||!(o.tot>0))return null;
  const L=[1,2,3].map(j=>({n:$('op'+j+'n').value.trim()||['Básica','Padrão','Premium'][j-1],d:$('op'+j+'d').value.trim(),v:j===2?o.tot:num('op'+j+'v'),rec:j===2})).filter(x=>x.v>0);
  return L.length>1?L:null}
