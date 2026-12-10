@@ -27,6 +27,9 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"GeneralContractor","name":"Foster Engenharia & Construção","url":"https://engfoster.com.br/","image":"https://engfoster.com.br/img/obras/claro-fachada.jpg","telephone":"+55-24-99209-6103","email":"comercial@engfoster.com.br","address":{"@type":"PostalAddress","streetAddress":"Av. Batista Borba, 401 – São Pedro","addressLocality":"Santana de Parnaíba","addressRegion":"SP","addressCountry":"BR"},"areaServed":["Santana de Parnaíba","Barueri","Osasco","Cajamar","São Paulo","Guarulhos","Itapevi","Jandira","Cotia"],"founder":{"@type":"Person","name":"Wilson Foster","jobTitle":"Engenheiro Civil"},"sameAs":["https://instagram.com/foster.engenharia","https://facebook.com/fosterconstrucoes"]}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Vocês fazem só a mão de obra ou com o material?", "acceptedAnswer": {"@type": "Answer", "text": "Depende da obra. Podemos orçar só a mão de obra, com a lista de materiais para você comprar, ou incluir o material. A proposta deixa claro o que está e o que não está incluso."}}, {"@type": "Question", "name": "A obra tem engenheiro responsável e ART?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. Todo serviço de engenharia da Foster tem engenheiro civil responsável e ART registrada no CREA."}}, {"@type": "Question", "name": "Atendem obra pequena?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. Fazemos desde reparos, laudos e reformas pontuais até lojas completas e obras em condomínio."}}, {"@type": "Question", "name": "Vocês visitam o local antes de orçar?", "acceptedAnswer": {"@type": "Answer", "text": "Você começa mandando fotos e o endereço pelo WhatsApp. Quando a obra pede, o engenheiro visita o local antes de fechar o orçamento."}}, {"@type": "Question", "name": "Como funciona o pagamento?", "acceptedAnswer": {"@type": "Answer", "text": "Por etapas, conforme o andamento da obra. As parcelas e o cronograma ficam definidos na proposta e no contrato."}}, {"@type": "Question", "name": "Quais cidades vocês atendem?", "acceptedAnswer": {"@type": "Answer", "text": "Santana de Parnaíba, Barueri e Alphaville, Osasco, Cotia, Itapevi, Jandira, Cajamar, São Paulo e Guarulhos. Para outras cidades, consulte pelo WhatsApp."}}]}
+</script>
 <style>
 :root{
   --bg:#f4f3f0; --card:#fff; --ink:#131416; --muted:#5d6066; --line:#e3e1dc;
@@ -202,6 +205,41 @@ section.bloco{padding:72px 0 0}
 .apps{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px}
 .apps span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 13px;font:700 .86rem var(--f-b)}
 
+
+/* quem somos, depoimento, faq, mapa */
+.sobre{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;align-items:stretch}
+@media (max-width:860px){.sobre{grid-template-columns:minmax(0,1fr)}}
+.sobre .txt{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:var(--shadow)}
+.sobre .txt h2{font-size:clamp(2rem,5.4vw,2.8rem);margin:10px 0 14px}
+.sobre .txt p{margin:0 0 12px;color:#3c3f44}
+.sobre .txt .ass{font-weight:800;color:var(--ink);margin-top:16px}
+.marcos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.marcos div{background:var(--dark);color:#c9ccd1;border-radius:18px;padding:18px;font-size:.88rem}
+.marcos b{display:block;font:800 2rem/1 var(--f-d);color:#fff;margin-bottom:6px;text-transform:uppercase}
+.marcos div:nth-child(2),.marcos div:nth-child(3){background:linear-gradient(140deg,var(--red2),var(--red))}
+.marcos div:nth-child(2),.marcos div:nth-child(3){color:#ffe1e1}
+.depo{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:16px}
+@media (max-width:860px){.depo{grid-template-columns:minmax(0,1fr)}}
+.depo blockquote{margin:0;position:relative;background:#fff;border:1px solid var(--line);border-left:6px solid var(--red);border-radius:20px;padding:26px 24px 22px;box-shadow:var(--shadow)}
+.depo blockquote::before{content:"\201C";position:absolute;right:18px;top:-18px;font:800 7rem/1 var(--f-d);color:var(--soft)}
+.depo blockquote p{position:relative;margin:0 0 14px;font-size:1.12rem;font-weight:600}
+.depo blockquote footer{all:unset;display:block;color:var(--muted);font-size:.86rem}
+.depo blockquote footer b{color:var(--ink)}
+.estrelas{color:var(--red);font-weight:800;font-size:.86rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;position:relative}
+.depo .avalie{background:var(--dark);color:#fff;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.depo .avalie h3{font-size:1.7rem}
+.depo .avalie p{margin:0;color:#b9bcc1;font-size:.92rem}
+.faq{display:grid;gap:10px;max-width:900px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.faq summary{cursor:pointer;list-style:none;padding:18px 54px 18px 20px;font-weight:700;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--red);display:grid;place-items:center;font-weight:800}
+.faq details[open] summary::after{content:"–";background:var(--red);color:#fff}
+.faq details p{margin:0;padding:0 20px 18px;color:#3c3f44}
+.mapa-g{margin-top:16px;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#e9e7e2;position:relative}
+.mapa-g iframe{display:block;width:100%;height:320px;border:0}
+.mapa-g a{position:absolute;right:12px;bottom:12px;background:#fff;color:var(--ink);text-decoration:none;font:700 .86rem var(--f-b);padding:10px 14px;border-radius:10px;box-shadow:var(--shadow)}
+
 /* final */
 .final{margin:72px 0 0;background:linear-gradient(135deg,var(--red2),var(--red) 58%,#8f0f13);color:#fff;border-radius:26px;padding:34px 28px;display:grid;grid-template-columns:minmax(0,1.3fr) auto;gap:18px;align-items:center;box-shadow:0 26px 60px rgba(208,25,31,.32);position:relative;overflow:hidden}
 .final::after{content:"";position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.1)}
@@ -229,7 +267,7 @@ footer .ass{color:#fff;font-weight:700;margin-top:10px}
 <header class="top">
   <div class="wrap">
     <a class="logo" href="/"><b>F</b><span>FOSTER<small>ENGENHARIA &amp; CONSTRUÇÃO</small></span></a>
-    <nav aria-label="Seções"><a href="#servicos">Serviços</a><a href="/obras/">Obras</a><a href="#como">Como trabalhamos</a><a href="#onde">Onde atendemos</a><a class="tech" href="/tech/">Foster Tech</a></nav>
+    <nav aria-label="Seções"><a href="#servicos">Serviços</a><a href="/obras/">Obras</a><a href="#sobre">Sobre</a><a href="#duvidas">Dúvidas</a><a href="#onde">Onde atendemos</a><a class="tech" href="/tech/">Foster Tech</a></nav>
     <a class="cta" href="https://wa.me/5524992096103?text=Ol%C3%A1%20Wilson!%20Vim%20pelo%20site%20e%20quero%20um%20or%C3%A7amento%20da%20Foster%20Engenharia." target="_blank" rel="noopener">💬 Orçamento</a>
   </div>
 </header>
@@ -284,7 +322,7 @@ footer .ass{color:#fff;font-weight:700;margin-top:10px}
 </section>
 
 <section class="bloco" id="obras">
-  <div class="cab rev"><span class="eyebrow">Portfólio</span><h2>Obras entregues</h2><p>Algumas das obras que a Foster executou. Toque na foto para ampliar.</p><div class="acoes" style="margin-top:6px"><a class="bt pri" href="/obras/">Ver todas as obras e o vídeo →</a></div></div>
+  <div class="cab rev"><span class="eyebrow">Portfólio</span><h2>Obras entregues</h2><p>Uma seleção das obras da Foster. Toque na foto para ampliar ou veja a galeria completa, com vídeo.</p><div class="acoes" style="margin-top:6px"><a class="bt pri" href="/obras/">Ver todas as obras e o vídeo →</a></div></div>
   <div class="filtros rev" role="group" aria-label="Filtrar obras">
     <button class="on" data-f="todas">Todas</button><button data-f="comercial">🏬 Comercial</button><button data-f="residencial">🏡 Residencial e condomínios</button>
   </div>
@@ -293,21 +331,10 @@ footer .ass{color:#fff;font-weight:700;margin-top:10px}
     <button data-c="comercial"><img src="img/obras/web/galpao-comercial.webp" alt="Galpão comercial com fachada revestida" loading="lazy"><span><b>Galpão comercial</b>Fachada revestida</span></button>
     <button class="h" data-c="residencial"><img src="img/obras/web/fachada-pintura.webp" alt="Pintura de fachada em altura" loading="lazy"><span><b>Pintura em altura</b>Fachada com equipe ancorada</span></button>
     <button data-c="comercial"><img src="img/obras/web/salao-comercial.webp" alt="Salão comercial no pavimento superior" loading="lazy"><span><b>Salão comercial</b>Pavimento superior</span></button>
-    <button data-c="residencial"><img src="img/obras/web/laje-alvenaria.webp" alt="Laje de cobertura e alvenaria da platibanda" loading="lazy"><span><b>Estrutura</b>Laje e platibanda</span></button>
-    <button data-c="comercial"><img src="img/obras/web/pintura-corredor.webp" alt="Pintura de corredor" loading="lazy"><span><b>Pintura</b>Corredor comercial</span></button>
     <button data-c="residencial"><img src="img/obras/web/porto-real.webp" alt="Resort Porto Real, Mangaratiba/RJ: pintura e porcelanato" loading="lazy"><span><b>Resort Porto Real</b>Mangaratiba/RJ · pintura e porcelanato</span></button>
     <button class="g" data-c="comercial"><img src="img/obras/web/proinvest-lobby.webp" alt="Proinvest · hall com escada flutuante" loading="lazy"><span><b>Proinvest</b>Hall com escada flutuante</span></button>
     <button data-c="comercial"><img src="img/obras/web/proinvest-recepcao.webp" alt="Proinvest · recepção" loading="lazy"><span><b>Proinvest</b>Recepção</span></button>
-    <button data-c="comercial"><img src="img/obras/web/claro-atendimento.webp" alt="Loja Claro · ilhas de atendimento" loading="lazy"><span><b>Loja Claro</b>Ilhas de atendimento</span></button>
-    <button class="h" data-c="comercial"><img src="img/obras/web/proinvest-hall.webp" alt="Proinvest · circulação e espera" loading="lazy"><span><b>Proinvest</b>Circulação e espera</span></button>
-    <button data-c="comercial"><img src="img/obras/web/proinvest-sanca.webp" alt="Proinvest · forro com sanca iluminada" loading="lazy"><span><b>Proinvest</b>Forro com sanca de LED</span></button>
     <button data-c="comercial"><img src="img/obras/web/claro-fachada.webp" alt="Loja Claro · Shopping The Square" loading="lazy"><span><b>Loja Claro</b>Shopping The Square · Granja Viana</span></button>
-    <button data-c="comercial"><img src="img/obras/web/claro-interior.webp" alt="Loja Claro · área de atendimento" loading="lazy"><span><b>Loja Claro</b>Área de atendimento</span></button>
-    <button data-c="residencial"><img src="img/obras/web/valedosol-forro.webp" alt="Forro de gesso e iluminação · Cond. Vale do Sol" loading="lazy"><span><b>Cond. Vale do Sol</b>Forro de gesso e iluminação</span></button>
-    <button class="h" data-c="residencial"><img src="img/obras/web/valedosol-escada.webp" alt="Escada revestida · Cond. Vale do Sol, Itapevi" loading="lazy"><span><b>Cond. Vale do Sol</b>Escada revestida · Itapevi</span></button>
-    <button data-c="comercial"><img src="img/obras/web/proinvest-fachada.webp" alt="Proinvest · fachada entregue" loading="lazy"><span><b>Proinvest</b>Fachada entregue</span></button>
-    <button class="g" data-c="residencial"><img src="img/obras/web/mirante-casas.webp" alt="Casas entregues · Mirante de Itapevi" loading="lazy"><span><b>Mirante de Itapevi</b>Casas entregues</span></button>
-    <button data-c="comercial"><img src="img/obras/web/itau-agencia.webp" alt="Agência Banco Itaú · São Vicente" loading="lazy"><span><b>Banco Itaú</b>Agência · São Vicente</span></button>
   </div>
   <div class="clientes rev" aria-label="Clientes atendidos">
     <span>Claro</span><span>Proinvest</span><span>Banco Itaú</span><span>JHSF Fazenda Boa Vista</span><span>Fotótica · Shopping Raposo</span><span>Yogo Up · Alphaville</span><span>Rizzo Gourmet</span><span>Tutti Frutti</span><span>Max Center</span><span>Molas Farias</span><span>RVE Engenharia</span><span>Conexão Pet</span><span>Residências Alphaville</span><span>Cond. Itapark</span><span>Cond. São Pedro</span>
@@ -321,6 +348,60 @@ footer .ass{color:#fff;font-weight:700;margin-top:10px}
     <div class="passo rev"><div class="em">🔍</div><h3>Diagnóstico</h3><p>O engenheiro avalia e, se for preciso, visita o local antes de orçar.</p></div>
     <div class="passo rev"><div class="em">📄</div><h3>Proposta por escrito</h3><p>Escopo, prazo e valor claros. Nada combinado só de boca.</p></div>
     <div class="passo rev"><div class="em">🏁</div><h3>Execução e entrega</h3><p>Equipe na obra com engenheiro acompanhando até a entrega.</p></div>
+  </div>
+</section>
+
+<section class="bloco" id="sobre">
+  <div class="sobre">
+    <div class="txt rev">
+      <span class="eyebrow">Quem está por trás</span>
+      <h2>Engenharia de perto, desde 2012</h2>
+      <p>A Foster nasceu em Itapevi e hoje tem base em Santana de Parnaíba. Começou nas obras do dia a dia e cresceu atendendo lojas em shopping, agência bancária, condomínios e residências em São Paulo e no Rio de Janeiro.</p>
+      <p>Por trás de cada orçamento está o engenheiro civil responsável, que avalia a obra, monta a proposta e acompanha a execução até a entrega. Sem intermediário: você fala direto com quem responde pelo serviço.</p>
+      <p>Da experiência no canteiro também nasceu a <a href="/tech/" style="color:var(--red);font-weight:700">Foster Tech</a>, com aplicativos para quem constrói.</p>
+      <div class="ass">Wilson Foster · Engenheiro Civil</div>
+    </div>
+    <div class="marcos rev">
+      <div><b>2012</b>início das obras da Foster</div>
+      <div><b>SP e RJ</b>obras entregues nos dois estados</div>
+      <div><b>ART</b>em todo serviço de engenharia</div>
+      <div><b>1 contato</b>do orçamento à entrega</div>
+    </div>
+  </div>
+</section>
+
+<section class="bloco" id="avaliacoes">
+  <div class="cab rev"><span class="eyebrow">O que dizem da Foster</span><h2>Avaliações</h2></div>
+  <div class="depo">
+    <div style="display:grid;gap:16px">
+    <blockquote class="rev">
+      <div class="estrelas">💬 Cliente</div>
+      <p>Que alegria, fico muito feliz pelas suas conquistas, você merece muito! Sempre muito esforçado, dedicado e trabalhador. Parabéns, meu amigo engenheiro! 👏🎉</p>
+      <footer><b>Carla</b> · Condomínio Gênova, Porto Real/RJ · manutenção preventiva e corretiva e pintura em geral</footer>
+    </blockquote>
+    <blockquote class="rev">
+      <div class="estrelas">👍 Recomenda a Foster</div>
+      <p>Profissional que procura a excelência em seus projetos e com excelente qualificação.</p>
+      <footer><b>Mestres das Escadas</b> · parceiro de obra · recomendação no Facebook</footer>
+    </blockquote>
+    </div>
+    <div class="avalie rev">
+      <h3>Já fez obra com a Foster?</h3>
+      <p>Sua avaliação ajuda outros clientes a escolher com segurança. Leva menos de um minuto.</p>
+      <a class="bt pri" href="https://g.page/r/CX7tZ2_e_xZ2ECE/review" target="_blank" rel="noopener">⭐ Avaliar no Google</a>
+    </div>
+  </div>
+</section>
+
+<section class="bloco" id="duvidas">
+  <div class="cab rev"><span class="eyebrow">Dúvidas frequentes</span><h2>Perguntas frequentes</h2></div>
+  <div class="faq rev">
+    <details><summary>Vocês fazem só a mão de obra ou com o material?</summary><p>Depende da obra. Podemos orçar só a mão de obra, com a lista de materiais para você comprar, ou incluir o material. A proposta deixa claro o que está e o que não está incluso.</p></details>
+    <details><summary>A obra tem engenheiro responsável e ART?</summary><p>Sim. Todo serviço de engenharia da Foster tem engenheiro civil responsável e ART registrada no CREA.</p></details>
+    <details><summary>Atendem obra pequena?</summary><p>Sim. Fazemos desde reparos, laudos e reformas pontuais até lojas completas e obras em condomínio.</p></details>
+    <details><summary>Vocês visitam o local antes de orçar?</summary><p>Você começa mandando fotos e o endereço pelo WhatsApp. Quando a obra pede, o engenheiro visita o local antes de fechar o orçamento.</p></details>
+    <details><summary>Como funciona o pagamento?</summary><p>Por etapas, conforme o andamento da obra. As parcelas e o cronograma ficam definidos na proposta e no contrato.</p></details>
+    <details><summary>Quais cidades vocês atendem?</summary><p>Santana de Parnaíba, Barueri e Alphaville, Osasco, Cotia, Itapevi, Jandira, Cajamar, São Paulo e Guarulhos. Para outras cidades, consulte pelo WhatsApp.</p></details>
   </div>
 </section>
 
@@ -343,6 +424,8 @@ footer .ass{color:#fff;font-weight:700;margin-top:10px}
       <div class="linha"><i>✉️</i><p><b>E-mail</b><a href="mailto:comercial@engfoster.com.br">comercial@engfoster.com.br</a></p></div>
     </div>
   </div>
+
+  <div class="mapa-g rev"><iframe title="Mapa: Av. Batista Borba, 401 – Santana de Parnaíba" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Av.%20Batista%20Borba%2C%20401%20-%20S%C3%A3o%20Pedro%2C%20Santana%20de%20Parna%C3%ADba%20-%20SP&output=embed"></iframe><a href="https://g.page/r/CX7tZ2_e_xZ2ECE" target="_blank" rel="noopener">Ver a Foster no Google →</a></div>
 </section>
 
 <section class="bloco">

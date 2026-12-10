@@ -32,3 +32,14 @@ h2{font:800 1.35rem/1.15 var(--f-d);text-transform:uppercase;letter-spacing:.02e
 .sv b{font-size:1rem}.sv span{font-size:.82rem;color:var(--muted)}.sv:hover{border-color:var(--red)}
 footer{background:var(--dark);color:#a3a5aa;font-size:.85rem;margin-top:30px;padding:24px 0}
 footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}footer b{display:block;color:#fff;font:800 1.1rem var(--f-d);letter-spacing:.03em}footer a{color:#dcdde0}
+
+/* padrão Foster Engenharia: menu e slogan (dez/2026) */
+.top{border-bottom:2px solid var(--red)}
+.top .fnav{display:flex;gap:2px;margin-left:auto;margin-right:8px}
+.top .fnav a{color:#c9cbcf;text-decoration:none;font-size:.86rem;font-weight:600;padding:7px 11px;border-radius:999px}
+.top .fnav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.top .fnav a.tech{color:#ffb3b4}
+@media (max-width:860px){.top .fnav{display:none}}
+footer{border-top:3px solid var(--red)}
+footer .slogan{display:block;margin-top:8px;color:#fff;font-weight:700}
+footer .slogan em{font-style:normal;color:var(--red2)}
