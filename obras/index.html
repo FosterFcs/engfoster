@@ -73,7 +73,7 @@ h1,h2{font-family:var(--display);text-transform:uppercase;letter-spacing:.01em;l
 /* filtros */
 .bar{padding-block:28px 12px;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
 .bar h2{font-size:clamp(2rem,5vw,3rem)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip small{opacity:.65;font-weight:500;margin-left:2px}
 .chip{font:500 .9rem var(--body);min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:var(--red-ink)}
 .count{color:var(--muted);font-size:.9rem;margin:0 0 4px}
@@ -185,81 +185,83 @@ footer{padding-block:20px;color:var(--muted);font-size:.85rem}
 <script>
 // Para editar: troque legendas/categorias aqui. w/h = tamanho real da imagem (evita "pulo" de layout).
 var FOTOS=[
- {f:"fachada-frente",c:"Residencial",t:"Residência de dois pavimentos em Resende/RJ, fachada frontal",w:1600,h:1200},
- {f:"fachada-lateral",c:"Residencial",t:"Muro e fachada com acabamento texturizado",w:1600,h:1200},
- {f:"portao-obra",c:"Residencial",t:"Portão e muro de entrada com textura",w:1600,h:1200},
- {f:"sala-janelas",c:"Acabamento",t:"Sala com esquadrias instaladas e instalações elétricas",w:1600,h:1200},
- {f:"sala-acabamento",c:"Acabamento",t:"Ambiente pronto para pintura",w:1200,h:1600},
- {f:"revestimento-madeira",c:"Acabamento",t:"Revestimento com madeira de demolição",w:540,h:430},
- {f:"pisos",c:"Acabamento",t:"Reparos em pisos sintéticos, laminados e outros",w:540,h:538},
- {f:"porto-real",c:"Acabamento",t:"Resort Porto Real, Mangaratiba/RJ: pintura e piso porcelanato",w:540,h:538},
- {f:"laje-alvenaria",c:"Estrutura",t:"Laje de cobertura e início da alvenaria da platibanda",w:1600,h:1200},
- {f:"laje-cobertura",c:"Estrutura",t:"Laje de cobertura com platibanda",w:1200,h:1600},
- {f:"platibanda-concreto",c:"Estrutura",t:"Reboco em parede de cobertura",w:1200,h:1600},
- {f:"fachada-pintura",c:"Pintura",t:"Pintura de fachada em altura no Condomínio Gênova, Porto Real/RJ",w:1600,h:1200},
- {f:"pintura-corredor",c:"Pintura",t:"Pintura de corredor com rolo e cabo extensor",w:1600,h:1200},
- {f:"poco-luz",c:"Pintura",t:"Fachada interna de prédio, vista do alto",w:1200,h:1600},
- {f:"galpao-comercial",c:"Comercial",t:"Galpão comercial com fachada revestida",w:1600,h:1200},
- {f:"salao-comercial",c:"Comercial",t:"Salão comercial no pavimento superior",w:1600,h:1200},
+ {f:"telhado-telhas-esmaltadas",c:"Telhados",t:"Telhado com telhas esmaltadas",w:1600,h:618},
+ {f:"telhado-troca-ripas",c:"Telhados",t:"Troca de ripas e telhas no telhado",w:1600,h:618},
+ {f:"telhado-manta-termica",c:"Telhados",t:"Telhado cerâmico com manta térmica",w:1600,h:618},
+ {f:"telhado-fibrocimento",c:"Telhados",t:"Cobertura com telhas de fibrocimento e calha",w:1600,h:1200},
+ {f:"calha-impermeabilizacao",c:"Impermeabilização",t:"Impermeabilização asfáltica de calha",w:747,h:1600},
+ {f:"calha-impermeabilizada",c:"Impermeabilização",t:"Calha impermeabilizada junto ao telhado de fibrocimento",w:747,h:1600},
  {f:"predio-azul-depois",c:"Pintura",t:"Prédio comercial e residencial com fachada repintada",w:1600,h:1200},
  {f:"predio-azul-antes",c:"Pintura",t:"Mesmo prédio antes da pintura da fachada",w:1600,h:1200},
  {f:"predio-azul-andaime",c:"Pintura",t:"Pintura de fachada com andaime, varandas e guarda-corpos",w:1600,h:1200},
  {f:"predio-azul-varanda",c:"Pintura",t:"Circulação externa pintada, com piso e guarda-corpo",w:1200,h:1600},
+ {f:"fachada-pintura",c:"Pintura",t:"Pintura de fachada em altura no Condomínio Gênova, Porto Real/RJ",w:1600,h:1200},
+ {f:"servico-altura-fachada",c:"Pintura",t:"Equipe em serviço de altura na fachada, com cinto de segurança",w:1319,h:1600},
+ {f:"fachada-fissuras",c:"Pintura",t:"Fachada com fissuras mapeadas, antes da recuperação",w:1600,h:1200},
  {f:"poco-luz-alto",c:"Pintura",t:"Pintura de fachada interna (poço de luz), vista do alto",w:1600,h:1200},
+ {f:"poco-luz",c:"Pintura",t:"Fachada interna de prédio, vista do alto",w:1200,h:1600},
  {f:"poco-luz-baixo",c:"Pintura",t:"Fachada interna e esquadrias pintadas, vista de baixo",w:1600,h:1200},
  {f:"poco-luz-fachada",c:"Pintura",t:"Fachada interna com janelas, tubulações e beiral",w:1600,h:1200},
- {f:"hall-sanca-led",c:"Acabamento",t:"Hall de entrada repaginado, com sanca iluminada e parede de destaque",w:1600,h:1056},
- {f:"hall-sanca-spots",c:"Acabamento",t:"Hall de entrada com sanca em LED e spots embutidos",w:1600,h:1056},
- {f:"hall-pintura",c:"Acabamento",t:"Hall de entrada durante a pintura da parede de destaque",w:1600,h:1056},
- {f:"hall-decoracao",c:"Acabamento",t:"Hall de entrada pronto, com quadro de medição e decoração",w:1600,h:1056},
- {f:"parede-cimento-queimado",c:"Acabamento",t:"Parede em efeito cimento queimado",w:1319,h:1600},
- {f:"sala-vidro-temperado",c:"Acabamento",t:"Sala com janelas de vidro temperado e pontos elétricos",w:1600,h:1200},
- {f:"sacada-guarda-corpo",c:"Residencial",t:"Sacada com guarda-corpo, textura e pontos de iluminação",w:1600,h:1056},
- {f:"loja-cimento-queimado",c:"Comercial",t:"Loja com parede em cimento queimado e porta de vidro",w:1600,h:1056},
- {f:"piscina-calcada-concreto",c:"Estrutura",t:"Calçada de concreto em volta da piscina",w:1600,h:702},
- {f:"hall-demolicao-piso",c:"Em obra",t:"Demolição de piso no hall de entrada",w:1200,h:1600},
- {f:"hall-moveis-madeira",c:"Acabamento",t:"Hall de entrada com móveis de madeira e piso preto e branco",w:1600,h:1056},
- {f:"hall-pendente-lampadas",c:"Acabamento",t:"Hall de entrada com pendente de lâmpadas de filamento",w:1600,h:1056},
- {f:"servico-altura-fachada",c:"Pintura",t:"Equipe em serviço de altura na fachada, com cinto de segurança",w:1319,h:1600},
- {f:"loja-fachada-ripada",c:"Comercial",t:"Fachada de loja com revestimento ripado em madeira",w:1600,h:1056},
- {f:"banheiro-porcelanato-nicho",c:"Acabamento",t:"Banheiro com porcelanato marmorizado e nicho embutido",w:1600,h:1056},
- {f:"banheiro-porcelanato-madeira",c:"Acabamento",t:"Banheiro com porcelanato marmorizado e amadeirado",w:1600,h:1056},
- {f:"piscina-armacao-tela",c:"Estrutura",t:"Tela de aço montada para a calçada de concreto da piscina",w:1600,h:618},
- {f:"sala-portas-vidro",c:"Residencial",t:"Sala com janelas e portas de vidro voltadas para a piscina",w:1600,h:618},
- {f:"sala-reformada-forro",c:"Comercial",t:"Sala reformada com forro, pintura e esquadrias",w:1600,h:618},
  {f:"salao-antes",c:"Pintura",t:"Salão antes da reforma, com pintura descascando",w:1600,h:618},
  {f:"salao-preparacao",c:"Pintura",t:"Salão durante a preparação das paredes",w:1600,h:618},
  {f:"salao-depois",c:"Pintura",t:"Salão reformado, com pintura nova",w:1600,h:618},
- {f:"salao-pronto-iluminado",c:"Acabamento",t:"Salão pronto e iluminado",w:1600,h:618},
- {f:"telhado-telhas-esmaltadas",c:"Telhado",t:"Telhado com telhas esmaltadas",w:1600,h:618},
- {f:"telhado-troca-ripas",c:"Telhado",t:"Troca de ripas e telhas no telhado",w:1600,h:618},
- {f:"obra-comercial-andamento",c:"Em obra",t:"Obra comercial com instalações e acabamentos em andamento",w:1600,h:618},
- {f:"telhado-manta-termica",c:"Telhado",t:"Telhado cerâmico com manta térmica",w:1600,h:618},
- {f:"telhado-fibrocimento",c:"Telhado",t:"Cobertura com telhas de fibrocimento e calha",w:1600,h:1200},
- {f:"casa-cobertura-pronta",c:"Residencial",t:"Residência de dois pavimentos vista da cobertura",w:1600,h:1200},
- {f:"fachada-fissuras",c:"Pintura",t:"Fachada com fissuras mapeadas, antes da recuperação",w:1600,h:1200},
- {f:"ambiente-instalacoes-eletricas",c:"Acabamento",t:"Ambiente rebocado e pintado, com instalações elétricas em andamento",w:1600,h:1200},
- {f:"salao-esquadrias-vidro",c:"Acabamento",t:"Salão com esquadrias de vidro, pronto para o acabamento",w:1600,h:1200},
+ {f:"pintura-corredor",c:"Pintura",t:"Pintura de corredor com rolo e cabo extensor",w:1600,h:1200},
+ {f:"hall-pintura",c:"Pintura",t:"Hall de entrada durante a pintura da parede de destaque",w:1600,h:1056},
  {f:"parede-telhado-aparente",c:"Pintura",t:"Parede pintada sob telhado com madeiramento aparente",w:1600,h:1200},
- {f:"hall-piso-zigue-zague",c:"Acabamento",t:"Piso do hall em zigue-zague preto e branco, polido",w:1600,h:1056},
- {f:"casa-acabamento-corredor",c:"Residencial",t:"Residência em acabamento: sala com nichos e corredor",w:1600,h:618},
- {f:"banheiro-nicho-amadeirado",c:"Acabamento",t:"Nicho em porcelanato marmorizado sobre parede amadeirada",w:1600,h:618},
- {f:"calha-impermeabilizacao",c:"Telhado",t:"Impermeabilização asfáltica de calha",w:747,h:1600},
- {f:"calha-impermeabilizada",c:"Telhado",t:"Calha impermeabilizada junto ao telhado de fibrocimento",w:747,h:1600},
- {f:"sala-comercial-sprinklers",c:"Comercial",t:"Sala comercial pintada, com rede de sprinklers",w:1600,h:618},
- {f:"contrapiso-varanda",c:"Em obra",t:"Contrapiso e enchimento com argila expandida na varanda",w:1600,h:618},
- {f:"box-pastilhas",c:"Acabamento",t:"Box revestido com pastilhas",w:747,h:1600},
- {f:"parede-abertura-reparo",c:"Em obra",t:"Abertura na alvenaria para reparo de tubulação",w:1600,h:618},
- {f:"em-obra-1",c:"Em obra",t:"Engenheiro Wilson Foster em obra",w:1186,h:1600},
- {f:"em-obra-2",c:"Em obra",t:"Engenheiro em obra, cobertura com alvenaria",w:1186,h:1600},
- {f:"em-obra-3",c:"Em obra",t:"Engenheiro em obra, platibanda em execução",w:1600,h:1200}
+ {f:"sala-acabamento",c:"Pintura",t:"Ambiente pronto para pintura",w:1200,h:1600},
+ {f:"hall-sanca-led",c:"Reformas",t:"Hall de entrada repaginado, com sanca iluminada e parede de destaque",w:1600,h:1056},
+ {f:"hall-sanca-spots",c:"Reformas",t:"Hall de entrada com sanca em LED e spots embutidos",w:1600,h:1056},
+ {f:"hall-moveis-madeira",c:"Reformas",t:"Hall de entrada com móveis de madeira e piso preto e branco",w:1600,h:1056},
+ {f:"hall-pendente-lampadas",c:"Reformas",t:"Hall de entrada com pendente de lâmpadas de filamento",w:1600,h:1056},
+ {f:"hall-decoracao",c:"Reformas",t:"Hall de entrada pronto, com quadro de medição e decoração",w:1600,h:1056},
+ {f:"salao-pronto-iluminado",c:"Reformas",t:"Salão pronto e iluminado",w:1600,h:618},
+ {f:"sala-reformada-forro",c:"Reformas",t:"Sala reformada com forro, pintura e esquadrias",w:1600,h:618},
+ {f:"sala-comercial-sprinklers",c:"Reformas",t:"Sala comercial pintada, com rede de sprinklers",w:1600,h:618},
+ {f:"salao-esquadrias-vidro",c:"Reformas",t:"Salão com esquadrias de vidro, pronto para o acabamento",w:1600,h:1200},
+ {f:"sala-vidro-temperado",c:"Reformas",t:"Sala com janelas de vidro temperado e pontos elétricos",w:1600,h:1200},
+ {f:"sala-janelas",c:"Reformas",t:"Sala com esquadrias instaladas e instalações elétricas",w:1600,h:1200},
+ {f:"ambiente-instalacoes-eletricas",c:"Reformas",t:"Ambiente rebocado e pintado, com instalações elétricas em andamento",w:1600,h:1200},
+ {f:"obra-comercial-andamento",c:"Reformas",t:"Obra comercial com instalações e acabamentos em andamento",w:1600,h:618},
+ {f:"parede-abertura-reparo",c:"Reformas",t:"Abertura na alvenaria para reparo de tubulação",w:1600,h:618},
+ {f:"hall-piso-zigue-zague",c:"Pisos e revestimentos",t:"Piso do hall em zigue-zague preto e branco, polido",w:1600,h:1056},
+ {f:"banheiro-porcelanato-nicho",c:"Pisos e revestimentos",t:"Banheiro com porcelanato marmorizado e nicho embutido",w:1600,h:1056},
+ {f:"banheiro-porcelanato-madeira",c:"Pisos e revestimentos",t:"Banheiro com porcelanato marmorizado e amadeirado",w:1600,h:1056},
+ {f:"banheiro-nicho-amadeirado",c:"Pisos e revestimentos",t:"Nicho em porcelanato marmorizado sobre parede amadeirada",w:1600,h:618},
+ {f:"box-pastilhas",c:"Pisos e revestimentos",t:"Box revestido com pastilhas",w:747,h:1600},
+ {f:"porto-real",c:"Pisos e revestimentos",t:"Resort Porto Real, Mangaratiba/RJ: pintura e piso porcelanato",w:540,h:538},
+ {f:"pisos",c:"Pisos e revestimentos",t:"Reparos em pisos sintéticos, laminados e outros",w:540,h:538},
+ {f:"revestimento-madeira",c:"Pisos e revestimentos",t:"Revestimento com madeira de demolição",w:540,h:430},
+ {f:"parede-cimento-queimado",c:"Pisos e revestimentos",t:"Parede em efeito cimento queimado",w:1319,h:1600},
+ {f:"loja-cimento-queimado",c:"Pisos e revestimentos",t:"Loja com parede em cimento queimado e porta de vidro",w:1600,h:1056},
+ {f:"loja-fachada-ripada",c:"Pisos e revestimentos",t:"Fachada de loja com revestimento ripado em madeira",w:1600,h:1056},
+ {f:"contrapiso-varanda",c:"Pisos e revestimentos",t:"Contrapiso e enchimento com argila expandida na varanda",w:1600,h:618},
+ {f:"hall-demolicao-piso",c:"Pisos e revestimentos",t:"Demolição de piso no hall de entrada",w:1200,h:1600},
+ {f:"fachada-frente",c:"Construção",t:"Residência de dois pavimentos em Resende/RJ, fachada frontal",w:1600,h:1200},
+ {f:"fachada-lateral",c:"Construção",t:"Muro e fachada com acabamento texturizado",w:1600,h:1200},
+ {f:"portao-obra",c:"Construção",t:"Portão e muro de entrada com textura",w:1600,h:1200},
+ {f:"casa-cobertura-pronta",c:"Construção",t:"Residência de dois pavimentos vista da cobertura",w:1600,h:1200},
+ {f:"casa-acabamento-corredor",c:"Construção",t:"Residência em acabamento: sala com nichos e corredor",w:1600,h:618},
+ {f:"sacada-guarda-corpo",c:"Construção",t:"Sacada com guarda-corpo, textura e pontos de iluminação",w:1600,h:1056},
+ {f:"sala-portas-vidro",c:"Construção",t:"Sala com janelas e portas de vidro voltadas para a piscina",w:1600,h:618},
+ {f:"galpao-comercial",c:"Construção",t:"Galpão comercial com fachada revestida",w:1600,h:1200},
+ {f:"salao-comercial",c:"Construção",t:"Salão comercial no pavimento superior",w:1600,h:1200},
+ {f:"laje-alvenaria",c:"Construção",t:"Laje de cobertura e início da alvenaria da platibanda",w:1600,h:1200},
+ {f:"laje-cobertura",c:"Construção",t:"Laje de cobertura com platibanda",w:1200,h:1600},
+ {f:"platibanda-concreto",c:"Construção",t:"Reboco em parede de cobertura",w:1200,h:1600},
+ {f:"piscina-armacao-tela",c:"Construção",t:"Tela de aço montada para a calçada de concreto da piscina",w:1600,h:618},
+ {f:"piscina-calcada-concreto",c:"Construção",t:"Calçada de concreto em volta da piscina",w:1600,h:702},
+ {f:"em-obra-1",c:"Engenheiro em obra",t:"Engenheiro Wilson Foster em obra",w:1186,h:1600},
+ {f:"em-obra-2",c:"Engenheiro em obra",t:"Engenheiro em obra, cobertura com alvenaria",w:1186,h:1600},
+ {f:"em-obra-3",c:"Engenheiro em obra",t:"Engenheiro em obra, platibanda em execução",w:1600,h:1200}
 ];
 var cats=["Todas"].concat(FOTOS.map(function(p){return p.c}).filter(function(c,i,a){return a.indexOf(c)===i}));
+function slug(c){return c.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-")}
+function qtd(c){return c==="Todas"?FOTOS.length:FOTOS.filter(function(p){return p.c===c}).length}
 var cur="Todas",list=FOTOS,idx=0;
 var $=function(i){return document.getElementById(i)};
 function esc(s){return s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 function chips(){
-  $("chips").innerHTML=cats.map(function(c){return '<button class="chip" aria-pressed="'+(c===cur)+'" data-c="'+c+'">'+c+'</button>'}).join("");
+  $("chips").innerHTML=cats.map(function(c){return '<button class="chip" aria-pressed="'+(c===cur)+'" data-c="'+c+'">'+c+' <small>'+qtd(c)+'</small></button>'}).join("");
 }
 function grid(){
   list=cur==="Todas"?FOTOS:FOTOS.filter(function(p){return p.c===cur});
@@ -275,7 +277,8 @@ function show(i){
 var lastFocus=null;
 function open(i){lastFocus=document.activeElement;show(i);$("lb").hidden=false;$("lbx").focus();document.body.style.overflow="hidden"}
 function close(){$("lb").hidden=true;document.body.style.overflow="";if(lastFocus)lastFocus.focus()}
-$("chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;cur=b.dataset.c;chips();grid()});
+$("chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;cur=b.dataset.c;chips();grid();try{history.replaceState(null,"",cur==="Todas"?location.pathname:"#"+slug(cur))}catch(_){}});
+(function(){var h=decodeURIComponent(location.hash.slice(1));cats.forEach(function(c){if(h&&slug(c)===h)cur=c})})();
 $("grid").addEventListener("click",function(e){var b=e.target.closest(".tile");if(b)open(+b.dataset.i)});
 $("lbx").onclick=close;$("lbp").onclick=function(){show(idx-1)};$("lbn").onclick=function(){show(idx+1)};
 $("lb").addEventListener("click",function(e){if(e.target===$("lb"))close()});
