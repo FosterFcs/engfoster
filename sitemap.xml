@@ -99,8 +99,8 @@
   <url><loc>https://engfoster.com.br/servicos/laudo-tecnico/</loc><lastmod>2026-11-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://engfoster.com.br/servicos/arquiteto/</loc><lastmod>2026-11-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://engfoster.com.br/servicos/limpeza-pos-obra/</loc><lastmod>2026-11-26</lastmod><priority>0.7</priority></url>
-  <url><loc>https://engfoster.com.br/cidades/santana-de-parnaiba-sp/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
-  <url><loc>https://engfoster.com.br/cidades/barueri-sp/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
+  <url><loc>https://engfoster.com.br/cidades/santana-de-parnaiba-sp/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://engfoster.com.br/cidades/barueri-sp/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
   <url><loc>https://engfoster.com.br/cidades/osasco-sp/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
   <url><loc>https://engfoster.com.br/cidades/cotia-sp/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
   <url><loc>https://engfoster.com.br/cidades/sao-paulo-sp/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
@@ -124,4 +124,9 @@
   <url><loc>https://engfoster.com.br/engenharia/manutencao-de-condominio/</loc><lastmod>2026-11-26</lastmod><priority>0.8</priority></url>
   <url><loc>https://engfoster.com.br/engenharia/telhado/</loc><lastmod>2026-11-26</lastmod><priority>0.8</priority></url>
   <url><loc>https://engfoster.com.br/engenharia/regularizacao-e-acompanhamento-de-obra/</loc><lastmod>2026-11-26</lastmod><priority>0.8</priority></url>
+  <url><loc>https://engfoster.com.br/engenharia/inspecao-predial/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://engfoster.com.br/engenharia/inspecao-predial/barueri-sp/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://engfoster.com.br/engenharia/inspecao-predial/santana-de-parnaiba-sp/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://engfoster.com.br/engenharia/reforma-de-fachada/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
+  <url><loc>https://engfoster.com.br/engenharia/gerenciamento-de-obras/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
 </urlset>
