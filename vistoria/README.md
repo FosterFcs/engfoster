@@ -49,6 +49,8 @@ Todo relatório informa que se trata de uma avaliação técnica **preliminar** 
 
 Publicado na pasta `vistoria/` do repositório `FosterFcs/engfoster`. O SQL e a função da IA ficam no repositório `FosterFcs/vistoria`, pasta `supabase/`.
 
+**Várias fotos:** até 12 por relatório, 1 análise por foto. A foto 1 fica em `imagem_base64`/`analise_json` (com `_lote`); as outras em `fotos_extras`, cada uma com `analise`, `risco` e `obs`.
+
 ## Backend
 
 Supabase, no mesmo projeto do Foster Calc (`fvsdlpnvqfvjdxmfgbjx`): uma conta vale para os dois produtos.

@@ -358,6 +358,7 @@ a.btn{ text-decoration:none; display:inline-flex; align-items:center; justify-co
       <div><h3>📱 Funciona no celular</h3><p>Abre no navegador e pode ser instalado na tela inicial, sem loja de aplicativos.</p></div>
       <div><h3>🔐 QR Code de autenticidade</h3><p>Cada laudo sai com um código e um QR Code. Quem recebe confere na hora que o documento é verdadeiro e quem o emitiu.</p></div>
       <div><h3>✏️ Marque na foto</h3><p>Setas, círculos e traços em vermelho sobre a trinca, e até 3 fotos extras com legenda no registro fotográfico.</p></div>
+      <div><h3>🗂 Várias fotos de uma vez</h3><p>Recebeu fotos do cliente? A IA analisa até 12, uma a uma, e monta um relatório só, por prioridade.</p></div>
       <div><h3>🚦 Prioridade pela NBR 16747</h3><p>Pendências numeradas, com descrição pronta e prioridade 1, 2 ou 3 no laudo, para o cliente entender o que é urgente e o que pode esperar.</p></div>
     </div>
     <div class="lp-exemplos">
@@ -551,7 +552,7 @@ function demoDiag(id, dias, foto, a, titulo, local, endereco){
     recomendacao: a.diagnostico_medidas, observacoes: '', status: 'aberto', analise_json: JSON.stringify(a), fotos_extras: null, criado_em: d };
 }
 async function entrarDemo(){
-  DEMO = true; usuarioLogado = 'demonstracao'; vistoriaAtual = null; _rascDemo = null;
+  DEMO = true; usuarioLogado = 'demonstracao'; vistoriaAtual = null; loteAtual = null; _rascDemo = null;
   try{ if(!localStorage.getItem(chavePerfil())) localStorage.setItem(chavePerfil(), JSON.stringify({ nome:'Eng. Exemplo da Silva', empresa:'Exemplo Engenharia', registro:'CREA 000000/D', telefone:'(11) 90000-0000', email:'contato@exemplo.com.br' })); }catch(e){}
   const [ft, fr, fm] = await Promise.all([demoFoto('trinca'), demoFoto('revestimento'), demoFoto('mofo')]);
   DEMO_DB.diagnosticos = [
@@ -587,7 +588,7 @@ async function entrarDemo(){
   render('dashboard');
 }
 function sairDemo(criar){
-  vistoriaAtual = null; _rascDemo = null; DEMO = false; usuarioLogado = null; CONTA = null;
+  vistoriaAtual = null; loteAtual = null; _rascDemo = null; DEMO = false; usuarioLogado = null; CONTA = null;
   const f = document.getElementById('demo-faixa'); if(f) f.remove();
   document.getElementById('badge-plano').classList.add('hidden');
   mostrarLanding(); if(criar){ modoLogin('criar'); document.getElementById('entrar').scrollIntoView(); }
@@ -787,6 +788,7 @@ function renderNovo(el){
   el.innerHTML = `
     ${configNote()}
     <div id="aviso-ia"></div>
+    <div id="aviso-lote"></div>
     <div class="panel">
       <h2>1. Foto da patologia</h2>
       <div class="upload-box" id="upload-box">
@@ -796,6 +798,7 @@ function renderNovo(el){
           <div style="display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation(); document.getElementById('input-camera').click()">📷 Tirar foto</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); document.getElementById('input-galeria').click()">🖼 Escolher da galeria</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); document.getElementById('input-varias').click()">🗂 Várias fotos (até ${MAX_LOTE})</button>
             ${DEMO ? `<button type="button" class="btn btn-amber btn-sm" onclick="event.stopPropagation(); usarFotoExemplo()">✨ Usar foto de exemplo</button>` : ''}
           </div>
         </div>
@@ -805,9 +808,10 @@ function renderNovo(el){
         <button type="button" class="btn btn-outline btn-sm" onclick="marcarFotoPrincipal()">✏️ Marcar na foto</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('input-galeria').click()">🔄 Trocar foto</button>
       </div>
-      <div style="font-size:12px; color:var(--ink-soft); margin-top:6px;">Dica: marque a trinca com uma seta ou um círculo vermelho. A marcação ajuda a IA e sai no laudo.</div>
+      <div style="font-size:12px; color:var(--ink-soft); margin-top:6px;">Dica: marque a trinca com uma seta ou um círculo vermelho. A marcação ajuda a IA e sai no laudo. Recebeu várias fotos do cliente? Use <b>Várias fotos</b>: a IA analisa uma a uma e sai um relatório só.</div>
       <input type="file" id="input-camera" accept="image/*" capture="environment" class="hidden">
-      <input type="file" id="input-galeria" accept="image/*" class="hidden">
+      <input type="file" id="input-galeria" accept="image/*" multiple class="hidden">
+      <input type="file" id="input-varias" accept="image/*" multiple class="hidden">
     </div>
 
     <div class="panel">
@@ -815,7 +819,7 @@ function renderNovo(el){
       <div style="font-size:13px; color:var(--ink-soft); margin-bottom:10px;">Vista geral, detalhe de perto, outro ponto do imóvel. Entram no registro fotográfico do laudo, com legenda. A IA analisa só a foto principal.</div>
       <div id="extras-lista"></div>
       <button type="button" class="btn btn-outline btn-sm" id="btn-extra" onclick="document.getElementById('input-extra').click()">+ Adicionar foto extra</button>
-      <input type="file" id="input-extra" accept="image/*" class="hidden">
+      <input type="file" id="input-extra" accept="image/*" multiple class="hidden">
     </div>
 
     <div class="panel">
@@ -836,9 +840,11 @@ function renderNovo(el){
   `;
 
   document.getElementById('input-camera').addEventListener('change', (e)=> processarFotoSelecionada(e.target.files[0]));
-  document.getElementById('input-galeria').addEventListener('change', (e)=> processarFotoSelecionada(e.target.files[0]));
-  document.getElementById('input-extra').addEventListener('change', (e)=> adicionarFotoExtra(e.target.files[0]));
+  document.getElementById('input-galeria').addEventListener('change', (e)=> fotosDaGaleria(e.target.files));
+  document.getElementById('input-varias').addEventListener('change', (e)=> adicionarAoLote(e.target.files, true));
+  document.getElementById('input-extra').addEventListener('change', async (e)=>{ for(const f of Array.from(e.target.files)){ if(fotosExtras.length >= 3){ toast('Máximo de 3 fotos extras.', false); break; } await adicionarFotoExtra(f); } });
   desenharExtras();
+  avisoLoteGuardado();
   conferirIA();
 }
 
@@ -1110,6 +1116,308 @@ async function salvarDiagnostico(){
   if(!resp.ok){ toast(resp.data?.message || 'Erro ao salvar', false); return; }
   toast('Diagnóstico salvo com sucesso');
   document.querySelector('[data-view="historico"]').click();
+}
+
+/* ======================================================
+   VÁRIAS FOTOS DE UMA VEZ
+   A IA analisa cada foto em separado (1 análise por foto) e tudo sai num relatório só.
+   Gravação: a foto 1 fica nos campos do diagnóstico; as outras em fotos_extras, cada uma com a sua análise.
+   ====================================================== */
+const MAX_LOTE = 12;
+const NIVEL_RISCO = { critico:1, alta:1, prioridade:2, media:2, atencao:3, baixo:3, baixa:3 };
+const ORDEM_RISCO = ['critico','prioridade','atencao','baixo','indeterminado'];
+let loteAtual = null, _loteTimer = null, _loteRodando = false, LOTE_ESPERA = 20000;
+
+function guardarLote(){
+  clearTimeout(_loteTimer);
+  if(DEMO || !usuarioLogado || !loteAtual) return Promise.resolve();
+  const reg = JSON.parse(JSON.stringify(loteAtual)), dono = usuarioLogado + '::lote';
+  return rascOperar('readwrite', s => s.put(reg, dono)).catch(e => console.error(e));
+}
+function agendarLote(){ clearTimeout(_loteTimer); _loteTimer = setTimeout(guardarLote, 600); }
+function apagarLote(){
+  clearTimeout(_loteTimer); loteAtual = null;
+  if(DEMO || !usuarioLogado) return Promise.resolve();
+  return rascOperar('readwrite', s => s.delete(usuarioLogado + '::lote')).catch(e => console.error(e));
+}
+async function avisoLoteGuardado(){
+  if(DEMO || !usuarioLogado) return;
+  if(!loteAtual){ try{ loteAtual = (await rascOperar('readonly', s => s.get(usuarioLogado + '::lote'))) || null; if(loteAtual) loteAtual.fotos.forEach(f => { if(f.estado !== 'erro') f.estado = ''; }); }catch(e){ console.error(e); } }
+  const a = document.getElementById('aviso-lote');
+  if(!a || !loteAtual) return;
+  const prontas = loteAtual.fotos.filter(f => f.analise).length;
+  a.innerHTML = `<div class="panel" style="border-left:4px solid var(--amber);"><h2>Análise de várias fotos em andamento</h2>
+    <div style="font-size:13.5px; margin-bottom:12px;">${esc(loteAtual.titulo || 'Sem título')} · ${loteAtual.fotos.length} foto(s), ${prontas} já analisada(s). Guardado neste aparelho.</div>
+    <div class="vc-linha" style="margin:0;"><button type="button" class="btn btn-primary btn-sm" onclick="abrirLote()">Continuar</button>
+    <button type="button" class="btn btn-outline btn-sm" onclick="descartarLote()">Descartar</button></div></div>`;
+}
+async function descartarLote(){
+  if(!confirm('Descartar estas fotos e as análises já feitas? As análises usadas não voltam.')) return;
+  await apagarLote(); document.querySelector('[data-view="novo"]').click();
+}
+async function fotosDaGaleria(files){
+  const lista = Array.from(files || []);
+  if(lista.length === 1) return processarFotoSelecionada(lista[0]);
+  if(lista.length > 1) return adicionarAoLote(lista, true);
+}
+async function adicionarAoLote(files, novo){
+  const lista = Array.from(files || []); if(!lista.length) return;
+  if(novo && loteAtual && !confirm('Você já tem uma análise de várias fotos em andamento. Começar outra e descartar a anterior?')) return;
+  if(novo){
+    const v = id => ((document.getElementById(id) || {}).value || '').trim();
+    loteAtual = { titulo: v('novo-titulo'), local: v('novo-local'), endereco: v('novo-endereco'), semVisita:false, conclusao:'', fotos:[] };
+  }
+  const L = loteAtual, vagas = MAX_LOTE - L.fotos.length;
+  if(lista.length > vagas) toast(`Máximo de ${MAX_LOTE} fotos por relatório. ${vagas > 0 ? 'Usei as primeiras.' : ''}`, false);
+  let falhas = 0;
+  for(const f of lista.slice(0, Math.max(0, vagas))){
+    try{ L.fotos.push({ img: (await comprimirImagem(f, 1400, 0.74)).split(',')[1], legenda:'', obs:'', analise:null, risco:'', estado:'' }); }
+    catch(e){ falhas++; console.error(e); }
+  }
+  if(falhas) toast(`${falhas} foto(s) não puderam ser lidas. Se forem HEIC (iPhone), converta para JPG.`, false);
+  if(!L.fotos.length){ loteAtual = null; return; }
+  guardarLote(); abrirLote();
+}
+function abrirLote(){
+  const L = loteAtual, el = document.getElementById('content'); if(!L) return;
+  el.innerHTML = `<div id="vc-raiz">
+    <div id="aviso-ia"></div>
+    <div class="panel">
+      <h2>1. Identificação</h2>
+      <div class="row">
+        <div class="field"><label for="lt-titulo">Título / Referência</label><input id="lt-titulo" maxlength="200" placeholder="Ex: Avaliação da casa do Sr. João" value="${esc(L.titulo)}" oninput="loteAtual.titulo=this.value"></div>
+        <div class="field"><label for="lt-local">Obra / Local</label><input id="lt-local" maxlength="200" placeholder="Ex: Residência térrea" value="${esc(L.local)}" oninput="loteAtual.local=this.value"></div>
+      </div>
+      <div class="field"><label for="lt-endereco">Endereço (opcional)</label><input id="lt-endereco" maxlength="300" value="${esc(L.endereco)}" oninput="loteAtual.endereco=this.value"></div>
+      <label style="display:flex; gap:10px; align-items:flex-start; font-size:14px; cursor:pointer; text-transform:none; letter-spacing:0; font-weight:400; color:var(--ink);"><input type="checkbox" style="width:20px; height:20px; flex:0 0 auto;" ${L.semVisita ? 'checked' : ''} onchange="loteAtual.semVisita=this.checked"><span><b>Fotos enviadas pelo cliente, sem visita ao local.</b> Essa informação sai no relatório.</span></label>
+    </div>
+    <div class="panel">
+      <h2>2. Fotos <span class="tag" id="lt-conta"></span></h2>
+      <div style="font-size:13px; color:var(--ink-soft); margin-bottom:12px;">Escreva onde é cada foto. Se quiser, marque o defeito com seta ou círculo antes de analisar: ajuda a IA. Cada foto usa 1 análise.</div>
+      <div id="lt-lista">${L.fotos.map((f, i) => `<div class="vc-item" id="lt-${i}">${cartaoLote(f, i)}</div>`).join('')}</div>
+      <button type="button" class="btn btn-outline btn-sm" id="lt-mais" onclick="document.getElementById('lt-input').click()">+ Adicionar fotos</button>
+      <input type="file" id="lt-input" accept="image/*" multiple class="hidden" onchange="adicionarAoLote(this.files, false)">
+    </div>
+    <div style="margin-bottom:18px;">
+      <button type="button" class="btn btn-primary" id="lt-analisar" onclick="analisarLote()"></button>
+      <div id="lt-andamento" aria-live="polite" style="font-size:13px; color:var(--ink-soft); margin-top:8px;"></div>
+    </div>
+    <div class="panel" id="lt-final">
+      <h2>3. Conclusão e relatório</h2>
+      <div class="field"><label for="lt-conclusao">Sua conclusão (opcional)</label><textarea id="lt-conclusao" rows="4" maxlength="6000" placeholder="Seu parecer sobre o conjunto das fotos e o que recomenda ao cliente" oninput="loteAtual.conclusao=this.value">${esc(L.conclusao)}</textarea></div>
+      <button type="button" class="btn btn-amber" id="lt-salvar" onclick="salvarLote()">Salvar e abrir o relatório</button>
+      <button type="button" class="btn btn-outline btn-sm" style="margin-left:8px;" onclick="descartarLote()">Descartar</button>
+    </div></div>`;
+  ['input','change','click'].forEach(ev => document.getElementById('vc-raiz').addEventListener(ev, agendarLote));
+  atualizarLote(); conferirIA(); window.scrollTo(0, 0);
+}
+function cartaoLote(f, i){
+  const trava = f.estado === 'analisando' || f.estado === 'esperando';
+  return `<div class="vc-foto" style="margin-top:0;">
+      <img src="data:image/jpeg;base64,${esc(f.img)}" alt="Foto ${i+1}" onclick="ampliarFoto(this)">
+      <div style="flex:1; min-width:0;">
+        <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;"><strong>Foto ${i+1}</strong>${f.analise ? badgeGravidade(f.risco) : ''}</div>
+        <input id="lt-leg-${i}" aria-label="Onde é a foto ${i+1}" placeholder="Onde é? Ex.: parede do quarto" maxlength="90" value="${esc(f.legenda)}" oninput="loteAtual.fotos[${i}].legenda=this.value">
+      </div>
+    </div>
+    ${trava ? `<div style="font-size:13px; margin-top:8px;"><span class="spinner"></span> ${f.estado === 'esperando' ? 'A IA está ocupada. Tentando de novo em instantes…' : 'Analisando…'}</div>` : ''}
+    ${f.estado === 'erro' ? `<div style="font-size:13px; margin-top:8px; color:var(--red);">${esc(f.erro || 'Não foi possível analisar.')} Toque em analisar para tentar de novo.</div>` : ''}
+    ${f.analise ? `<details style="margin-top:10px;"><summary style="cursor:pointer; font-weight:700; font-size:14px; padding:6px 0;">${esc(f.analise.manifestacao_tipo || 'Ver análise')}</summary>${renderizarAnaliseIA(f.analise)}</details>
+      <div class="row" style="margin-top:8px;">
+        <div class="field"><label for="lt-risco-${i}">Classificação (revise)</label><select id="lt-risco-${i}" onchange="loteAtual.fotos[${i}].risco=this.value; redesenharFotoLote(${i})">${[['critico','Crítico'],['prioridade','Prioridade'],['atencao','Atenção'],['baixo','Baixo risco'],['indeterminado','Indeterminado']].map(([v, l]) => `<option value="${v}" ${f.risco === v ? 'selected' : ''}>${l}${f.analise.classificacao_risco === v ? ' (IA)' : ''}</option>`).join('')}</select></div>
+      </div>
+      <textarea id="lt-obs-${i}" rows="2" maxlength="1500" aria-label="Sua avaliação da foto ${i+1}" placeholder="Sua avaliação desta foto (opcional)" oninput="loteAtual.fotos[${i}].obs=this.value">${esc(f.obs)}</textarea>` : ''}
+    ${trava ? '' : `<div class="vc-linha" style="margin:8px 0 0;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="marcarLote(${i})">✏️ Marcar</button>
+      ${f.analise ? `<button type="button" class="btn btn-outline btn-sm" onclick="refazerLote(${i})">🔄 Analisar de novo</button>` : ''}
+      <button type="button" class="btn btn-danger btn-sm" onclick="removerDoLote(${i})">Remover</button></div>`}`;
+}
+function redesenharFotoLote(i){
+  const c = document.getElementById('lt-' + i), f = loteAtual && loteAtual.fotos[i]; if(!c || !f) return;
+  const foco = c.contains(document.activeElement) ? document.activeElement.id : '', aberto = !!c.querySelector('details[open]');
+  c.innerHTML = cartaoLote(f, i);
+  if(aberto && c.querySelector('details')) c.querySelector('details').open = true;
+  const alvo = foco && document.getElementById(foco); if(alvo){ alvo.focus(); if(alvo.setSelectionRange) try{ alvo.setSelectionRange(alvo.value.length, alvo.value.length); }catch(e){} }
+  atualizarLote();
+}
+function atualizarLote(){
+  const L = loteAtual, b = document.getElementById('lt-analisar'); if(!L || !b) return;
+  const faltam = L.fotos.filter(f => !f.analise).length, disp = analisesDisponiveis();
+  document.getElementById('lt-conta').textContent = `${L.fotos.length} de ${MAX_LOTE}`;
+  document.getElementById('lt-mais').classList.toggle('hidden', L.fotos.length >= MAX_LOTE || _loteRodando);
+  b.disabled = _loteRodando || !faltam;
+  b.innerHTML = _loteRodando ? '<span class="spinner"></span> Analisando…' : faltam ? `Analisar ${faltam} foto(s) com IA` : 'Todas as fotos foram analisadas';
+  document.getElementById('lt-salvar').disabled = _loteRodando || faltam === L.fotos.length;
+  if(!_loteRodando) document.getElementById('lt-andamento').textContent = faltam && disp !== null ? `Usa ${faltam} de ${disp} análise(s) disponível(is).` : '';
+}
+function marcarLote(i){ const f = loteAtual.fotos[i]; abrirMarcador(f.img, nova => { f.img = nova; redesenharFotoLote(loteAtual.fotos.indexOf(f)); guardarLote(); }); }
+function removerDoLote(i){
+  if(_loteRodando){ toast('Espere a análise terminar para remover fotos.', false); return; }
+  if(loteAtual.fotos[i].analise && !confirm('Remover esta foto e a análise dela?')) return;
+  loteAtual.fotos.splice(i, 1);
+  if(!loteAtual.fotos.length){ apagarLote(); document.querySelector('[data-view="novo"]').click(); return; }
+  guardarLote(); abrirLote();
+}
+function refazerLote(i){
+  if(_loteRodando) return;
+  if(!confirm('Analisar esta foto de novo? Usa mais 1 análise.')) return;
+  Object.assign(loteAtual.fotos[i], { analise:null, risco:'', estado:'' }); redesenharFotoLote(i); analisarLote(i);
+}
+async function analisarLote(so){
+  const L = loteAtual; if(!L || _loteRodando) return;
+  if(!supaOk && !DEMO){ toast('Configure o backend para usar a IA', false); return; }
+  const fila = L.fotos.map((f, i) => i).filter(i => !L.fotos[i].analise && (so === undefined || i === so)), disp = analisesDisponiveis();
+  if(!fila.length) return;
+  if(disp !== null && disp < fila.length){
+    if(disp <= 0){ toast('Suas análises por IA acabaram.', false); setTimeout(abrirPlano, 1200); return; }
+    if(!confirm(`Você tem ${disp} análise(s) e ${fila.length} foto(s). Analisar só as primeiras ${disp}?`)) return;
+    fila.length = disp;
+  }
+  _loteRodando = true; atualizarLote();
+  let tela = null; try{ tela = await navigator.wakeLock.request('screen'); }catch(e){} // evita a tela apagar no meio
+  let semPlano = false;
+  for(let n = 0; n < fila.length && loteAtual === L; n++){
+    const i = fila[n], f = L.fotos[i], and = document.getElementById('lt-andamento');
+    if(and) and.textContent = `Foto ${n+1} de ${fila.length}. Deixe esta tela aberta até terminar.`;
+    let resp;
+    for(let t = 0; t < 4; t++){
+      f.estado = 'analisando'; redesenharFotoLote(i);
+      resp = await apiFetch('/api/analisar', { method:'POST', body: JSON.stringify({ imagem_base64: f.img }) });
+      if(resp.ok || ![429,502,503,504].includes(resp.status) || t === 3) break;
+      f.estado = 'esperando'; redesenharFotoLote(i);
+      await new Promise(r => setTimeout(r, LOTE_ESPERA * (t + 1)));
+    }
+    if(resp.ok){ const a = resp.data; delete a._restantes; delete a._modelo; f.analise = a; f.risco = a.classificacao_risco || 'indeterminado'; f.estado = 'ok'; f.erro = ''; }
+    else { f.estado = 'erro'; f.erro = resp.data?.message || 'Não foi possível analisar.'; }
+    if(loteAtual === L){ redesenharFotoLote(i); await guardarLote(); }
+    if(resp.status === 402 || resp.status === 401){ semPlano = resp.status === 402; break; }
+  }
+  try{ if(tela) tela.release(); }catch(e){}
+  _loteRodando = false; atualizarLote();
+  if(semPlano){ await carregarConta(); toast('Suas análises por IA acabaram. O que já foi feito está guardado.', false); return; }
+  if(loteAtual === L){ const erros = L.fotos.filter(f => f.estado === 'erro').length; toast(erros ? `${erros} foto(s) não foram analisadas. Tente de novo.` : 'Análise concluída. Revise cada foto antes de salvar.', !erros); }
+}
+function piorRisco(fotos){ return ORDEM_RISCO.find(r => fotos.some(f => f.risco === r)) || 'indeterminado'; }
+async function salvarLote(){
+  const L = loteAtual; if(!L || _loteRodando) return;
+  const sem = L.fotos.filter(f => !f.analise).length;
+  if(sem && !confirm(`${sem} foto(s) sem análise vão entrar só no registro fotográfico. Salvar assim mesmo?`)) return;
+  const limpa = f => ({ legenda:(f.legenda || '').trim().slice(0, 90), obs:(f.obs || '').trim(), risco:f.risco || '' });
+  const [p, ...resto] = L.fotos, a = p.analise || {}, pior = L.fotos.filter(f => f.analise).sort((x, y) => ORDEM_RISCO.indexOf(x.risco) - ORDEM_RISCO.indexOf(y.risco))[0];
+  const payload = {
+    titulo: L.titulo.trim() || 'Avaliação por fotos', obra_local: L.local.trim(), endereco: L.endereco.trim(), imagem_base64: p.img,
+    patologia_tipo: `${L.fotos.length} fotos · ${pior.analise.manifestacao_tipo || ''}`.slice(0, 300), gravidade: piorRisco(L.fotos),
+    provavel_estrutural: labelElementoEstrutural(pior.analise.elemento_estrutural).slice(0, 100), norma_referencia: (pior.analise.norma_referencia || '').slice(0, 500),
+    diagnostico_texto: (pior.analise.caracteristicas_visuais || '').slice(0, 6000), recomendacao: (pior.analise.diagnostico_medidas || '').slice(0, 6000),
+    observacoes: L.conclusao.trim(), status:'aberto',
+    analise_json: JSON.stringify({ ...a, _lote: { ...limpa(p), semVisita: !!L.semVisita, temAnalise: !!p.analise } }),
+    fotos_extras: JSON.stringify(resto.map(f => ({ img: f.img, ...limpa(f), analise: f.analise })))
+  };
+  const b = document.getElementById('lt-salvar'); b.disabled = true; b.textContent = 'Salvando…';
+  const resp = await apiFetch('/api/diagnosticos', { method:'POST', body: JSON.stringify(payload) });
+  if(!resp.ok){ b.disabled = false; b.textContent = 'Salvar e abrir o relatório'; toast((resp.data?.message || 'Erro ao salvar.') + ' As análises continuam guardadas neste aparelho.', false); return; }
+  await apagarLote(); toast('Relatório salvo'); historicoAba = 'diagnosticos';
+  verDiagnostico(resp.data.id); window.scrollTo(0, 0);
+}
+// Devolve as fotos com a análise de cada uma, ou null se for um diagnóstico de uma foto só.
+function fotosDoLote(d, analise){
+  if(!analise || !analise._lote) return null;
+  const { _lote: m, ...a } = analise; let ex = [];
+  try{ ex = d.fotos_extras ? JSON.parse(d.fotos_extras) : []; }catch(e){}
+  return [{ img: d.imagem_base64, legenda: m.legenda, obs: m.obs, risco: m.risco, analise: m.temAnalise ? a : null }, ...ex];
+}
+function htmlLote(d, fotos, semVisita){
+  return `${semVisita ? '<div class="config-note">Fotos enviadas pelo cliente, sem visita ao local.</div>' : ''}
+    ${fotos.map((f, i) => `<div class="vc-item"><div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:8px;"><strong>Foto ${i+1}${f.legenda ? ' · ' + esc(f.legenda) : ''}</strong>${f.analise ? badgeGravidade(f.risco) : ''}</div>
+      <img class="vv-foto" alt="Foto ${i+1}" src="data:image/jpeg;base64,${esc(f.img)}" onclick="ampliarFoto(this)">
+      ${f.analise ? `<details style="margin-top:8px;"><summary style="cursor:pointer; font-weight:700; font-size:14px;">${esc(f.analise.manifestacao_tipo || 'Ver análise')}</summary>${renderizarAnaliseIA(f.analise)}</details>` : '<div style="font-size:13px; color:var(--ink-soft);">Só registro fotográfico.</div>'}
+      ${f.obs ? `<div style="font-size:13.5px; margin-top:8px;"><strong>Avaliação do responsável:</strong> ${esc(f.obs)}</div>` : ''}</div>`).join('')}`;
+}
+function pdfLote(d, fotos, semVisita, codigoAut, modo){
+  const doc = novoPDF(), perfil = lerPerfil();
+  const novaPagina = () => { doc.addPage(); return cabecalhoMarca(doc, 'AVALIAÇÃO TÉCNICA PRELIMINAR', 'VISTORIA — AVALIAÇÃO TÉCNICA PRELIMINAR'); };
+  let y = cabecalhoMarca(doc, 'AVALIAÇÃO TÉCNICA PRELIMINAR', 'VISTORIA — AVALIAÇÃO TÉCNICA PRELIMINAR');
+  // parágrafo com rótulo em destaque, quebrando de página linha a linha
+  const par = (rotulo, texto, tam = 9.2) => {
+    if(!texto) return;
+    const lh = tam * 0.47;
+    if(rotulo){ if(y > 268) y = novaPagina(); doc.setFont('helvetica','bold'); doc.setFontSize(8.6); doc.setTextColor(190,0,0); doc.text(rotulo, 15, y); doc.setTextColor(0,0,0); y += 4.6; }
+    doc.setFont('helvetica','normal'); doc.setFontSize(tam);
+    doc.splitTextToSize(texto, 180).forEach(l => { if(y > 279){ y = novaPagina(); doc.setFont('helvetica','normal'); doc.setFontSize(tam); } doc.text(l, 15, y); y += lh; });
+    y += 2.6;
+  };
+  doc.setFont('helvetica','bold'); doc.setFontSize(14);
+  doc.splitTextToSize(d.titulo || 'Avaliação por fotos', 180).slice(0, 2).forEach(l => { doc.text(l, 15, y); y += 6.5; }); y += 1;
+  doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
+  [d.obra_local && `Obra/Local: ${d.obra_local}`, d.endereco && `Endereço: ${d.endereco}`, `Data: ${fmtDateTime(d.criado_em)}`,
+   `Responsável: ${[perfil.nome || perfil.empresa || '-', perfil.registro].filter(Boolean).join('  ·  ')}`].filter(Boolean)
+    .forEach(t => doc.splitTextToSize(t, 180).forEach(l => { doc.text(l, 15, y); y += 5; }));
+  y += 2;
+  if(semVisita){
+    doc.setFillColor(255,246,222); doc.setDrawColor(224,164,58); doc.setLineWidth(0.3); doc.roundedRect(15, y - 1, 180, 13, 1.5, 1.5, 'FD');
+    doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.text('Avaliação feita só por fotografias enviadas pelo cliente, sem visita ao local.', 18, y + 4);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.text('Medidas, extensão e causas precisam ser confirmadas em vistoria presencial.', 18, y + 8.7); y += 18;
+  } else y += 3;
+
+  const itens = fotos.map((f, i) => ({ f, n: i + 1, p: f.analise ? (NIVEL_RISCO[f.risco] || 0) : -1 })), com = itens.filter(x => x.f.analise);
+  y = faixaSecao(doc, y, 'RESUMO');
+  [['Fotos', fotos.length], ['Prioridade 1', com.filter(x => x.p === 1).length], ['Prioridade 2', com.filter(x => x.p === 2).length], ['Prioridade 3', com.filter(x => x.p === 3).length]].forEach(([r, n], i) => {
+    const x = 15 + i * 45.5; doc.setDrawColor(210,210,210); doc.setLineWidth(0.3); doc.roundedRect(x, y-4, 43.5, 15, 1.5, 1.5);
+    doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.setTextColor(...((i && n) ? PRIORIDADES[i].cor : [30,32,35])); doc.text(String(n), x + 4, y + 2.6);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(90,90,90); doc.text(r, x + 4, y + 7.8);
+  });
+  doc.setTextColor(0,0,0); y += 19;
+  y = faixaSecao(doc, y, 'QUADRO GERAL, POR PRIORIDADE');
+  com.slice().sort((a, b) => (a.p || 9) - (b.p || 9) || a.n - b.n).forEach(({ f, n, p }) => {
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.6);
+    const a = doc.splitTextToSize(f.legenda || f.analise.local_aparente || '-', 50), b = doc.splitTextToSize(f.analise.manifestacao_tipo || '-', 78), alt = Math.max(a.length, b.length) * 3.9 + 3;
+    if(y + alt > 280){ y = novaPagina(); doc.setFont('helvetica','normal'); doc.setFontSize(8.6); }
+    doc.text(a, 33, y); doc.text(b, 88, y); doc.setFont('helvetica','bold'); doc.text(`Foto ${n}`, 17, y);
+    etiquetaPrioridade(doc, p, 173, y); y += alt;
+    doc.setDrawColor(225,225,225); doc.setLineWidth(0.2); doc.line(15, y - 4.7, 195, y - 4.7);
+  });
+  if(y > 272) y = novaPagina();
+  doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(100,100,100);
+  doc.text('Prioridade 1: agir imediatamente  ·  2: agir em curto prazo  ·  3: programar a correção. Patamares de urgência com base na ABNT NBR 16747.', 15, y); doc.setTextColor(0,0,0); y += 9;
+
+  itens.forEach(({ f, n, p }) => {
+    const a = f.analise;
+    if(y > 185) y = novaPagina();
+    y = faixaSecao(doc, y, `FOTO ${n}${f.legenda ? ' · ' + f.legenda : ''}`.slice(0, 85));
+    const y0 = y - 3;
+    try{ fotoNoPDF(doc, f.img, 15, y0, 86, 64); }catch(e){ console.error(e); }
+    let yi = y + 1;
+    const lado = (t, neg) => { if(!t) return; doc.setFont('helvetica', neg ? 'bold' : 'normal'); doc.setFontSize(neg ? 10.5 : 9); doc.splitTextToSize(t, 88).slice(0, 4).forEach(l => { doc.text(l, 106, yi); yi += neg ? 5 : 4.4; }); yi += 1.6; };
+    if(a){
+      lado(a.manifestacao_tipo || 'Manifestação não identificada', true);
+      etiquetaPrioridade(doc, p, 106, yi + 0.6); yi += 7;
+      if(f.risco !== a.classificacao_risco) lado('Classificação definida pelo responsável.');
+      lado(a.elemento_afetado && `Elemento: ${a.elemento_afetado}`); lado(a.local_aparente && `Local na foto: ${a.local_aparente}`);
+      lado(`Tipo: ${labelElementoEstrutural(a.elemento_estrutural)}`);
+    } else lado('Registro fotográfico, sem análise.');
+    y = Math.max(y0 + 64, yi) + 6;
+    if(a){
+      par('O QUE SE VÊ', [a.caracteristicas_visuais, a.extensao_aparente && `Extensão aparente: ${a.extensao_aparente}`].filter(Boolean).join(' '));
+      par('HIPÓTESE PRINCIPAL', a.diagnostico_hipotese_principal);
+      par('POSSÍVEIS CAUSAS', (a.hipoteses_causa || []).map(h => `• ${h.hipotese}${h.mecanismo ? ': ' + h.mecanismo : ''}`).join('\n'));
+      par('MEDIDAS PRELIMINARES', a.diagnostico_medidas);
+      par('O QUE INVESTIGAR', (a.investigacoes_recomendadas || []).map(t => `• ${t}`).join('\n'));
+      par('', [a.norma_referencia && `Referência: ${a.norma_referencia}`, a.limitacoes_foto && `Limitações da foto: ${a.limitacoes_foto}`].filter(Boolean).join('\n'), 8);
+    }
+    par('AVALIAÇÃO DO RESPONSÁVEL', f.obs);
+    y += 4;
+  });
+  if(d.observacoes){ if(y > 250) y = novaPagina(); y = faixaSecao(doc, y, 'CONCLUSÃO DO RESPONSÁVEL'); par('', d.observacoes, 9.8); }
+  if(y > 255) y = novaPagina();
+  doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(120,120,120);
+  const aviso = doc.splitTextToSize('Este relatório é uma avaliação técnica PRELIMINAR assistida por IA, com apoio conceitual em normas ABNT (NBR 16747 e outras aplicáveis). Não é um diagnóstico conclusivo, não é laudo pericial e não substitui a vistoria presencial e o laudo técnico de um engenheiro responsável habilitado.', 180);
+  doc.text(aviso, 15, y + 2); doc.setTextColor(0,0,0); y += aviso.length * 4 + 10;
+  if(perfil.assinatura && perfil.assinatura.img){ if(y > 226) y = novaPagina(); y = desenharAssinaturaResponsavel(doc, y, perfil); }
+  if(codigoAut){ if(y > 238) y = novaPagina(); y = blocoAutenticidade(doc, y, codigoAut); }
+  if(y > 272) y = novaPagina();
+  rodapeMarca(doc, y); numerarPaginas(doc, codigoAut);
+  const emissor = perfil.nome || perfil.empresa || '';
+  return entregarPDF(doc, `avaliacao-${(d.titulo || 'fotos').replace(/[^a-z0-9]/gi, '-')}.pdf`, modo, `Olá! Segue a avaliação técnica preliminar "${d.titulo || 'Avaliação por fotos'}"${d.obra_local ? ' — ' + d.obra_local : ''}, com ${fotos.length} fotos.${emissor ? '\n' + emissor : ''}`);
 }
 
 /* ======================================================
@@ -2026,6 +2334,14 @@ async function fotoItemSelecionada(files){
   gravarRascunho();
 }
 
+async function reduzirFotos(json){
+  const c = JSON.parse(json), fotos = secoesDaVistoria(c).flatMap(s => s.itens).flatMap(i => i.fotos || []);
+  const lado = fotos.length > 110 ? 640 : 900;
+  for(const f of fotos){
+    try{ const b = await (await fetch('data:image/jpeg;base64,' + f.img)).blob(); const n = (await comprimirImagem(b, lado, 0.55)).split(',')[1]; if(n.length < f.img.length) f.img = n; }catch(e){ console.error(e); }
+  }
+  return JSON.stringify(c);
+}
 async function salvarVistoriaCompleta(){
   if(!vistoriaAtual.categoria){ toast('Selecione a categoria da vistoria', false); return; }
   if(!vistoriaAtual.titulo){ toast('Preencha o título da vistoria', false); return; }
@@ -2067,6 +2383,8 @@ async function salvarVistoriaCompleta(){
   const btn = document.getElementById('vc-salvar');
   btn.disabled = true; btn.textContent = 'Salvando…';
   await gravarRascunho();
+  // o banco aceita até 15 MB por vistoria: com muitas fotos, reduz o tamanho delas na cópia enviada
+  if(payload.conteudo_json.length > 14e6) payload.conteudo_json = await reduzirFotos(payload.conteudo_json);
   const resp = await apiFetch('/api/vistorias', { method:'POST', body: JSON.stringify(payload) });
   if(!resp.ok){
     btn.disabled = false; btn.textContent = 'Finalizar e salvar vistoria';
@@ -2472,7 +2790,8 @@ async function verDiagnostico(id){
     try{ analise = JSON.parse(d.analise_json); }catch(e){ analise = null; }
   }
 
-  const blocoAnalise = analise ? renderizarAnaliseIA(analise) : `
+  const lote = fotosDoLote(d, analise);
+  const blocoAnalise = lote ? htmlLote(d, lote, analise._lote.semVisita) : analise ? renderizarAnaliseIA(analise) : `
       <div class="result-box">
         <div class="row2"><strong>${esc(d.patologia_tipo || '-')}</strong>${badgeGravidade(d.gravidade)}</div>
         <div style="font-size:13.5px; margin-bottom:8px;"><strong>Possível causa estrutural:</strong> ${esc(d.provavel_estrutural || 'indeterminado')}</div>
@@ -2484,14 +2803,14 @@ async function verDiagnostico(id){
   const modalHtml = `
     <div class="panel">
       <h2>${esc(d.titulo || 'Diagnóstico')} <span class="tag">${fmtDateTime(d.criado_em)}</span></h2>
-      ${d.imagem_base64 ? `<img src="data:image/jpeg;base64,${esc(d.imagem_base64)}" style="max-width:100%; max-height:320px; border-radius:6px; margin-bottom:14px;">` : ''}
-      ${(()=>{ let ex=[]; try{ ex = d.fotos_extras ? JSON.parse(d.fotos_extras) : []; }catch(e){} return ex.length ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">${ex.map((f,i)=>`<figure style="margin:0; width:130px;"><img src="data:image/jpeg;base64,${esc(f.img)}" style="width:130px; height:98px; object-fit:cover; border-radius:6px;"><figcaption style="font-size:11.5px; color:var(--ink-soft);">Foto ${i+2}${f.legenda ? ' — ' + esc(f.legenda) : ''}</figcaption></figure>`).join('')}</div>` : ''; })()}
+      ${d.imagem_base64 && !lote ? `<img src="data:image/jpeg;base64,${esc(d.imagem_base64)}" style="max-width:100%; max-height:320px; border-radius:6px; margin-bottom:14px;">` : ''}
+      ${(()=>{ if(lote) return ''; let ex=[]; try{ ex = d.fotos_extras ? JSON.parse(d.fotos_extras) : []; }catch(e){} return ex.length ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">${ex.map((f,i)=>`<figure style="margin:0; width:130px;"><img src="data:image/jpeg;base64,${esc(f.img)}" style="width:130px; height:98px; object-fit:cover; border-radius:6px;"><figcaption style="font-size:11.5px; color:var(--ink-soft);">Foto ${i+2}${f.legenda ? ' — ' + esc(f.legenda) : ''}</figcaption></figure>`).join('')}</div>` : ''; })()}
       <div class="row">
         <div><strong>Obra/Local:</strong> ${esc(d.obra_local || '-')}</div>
         <div><strong>Endereço:</strong> ${esc(d.endereco || '-')}</div>
       </div>
       <div style="margin-top:14px;">${blocoAnalise}</div>
-      ${d.observacoes ? `<div style="margin-top:12px; font-size:13.5px;"><strong>Observações:</strong> ${esc(d.observacoes)}</div>` : ''}
+      ${d.observacoes ? `<div style="margin-top:12px; font-size:13.5px;"><strong>${lote ? 'Conclusão' : 'Observações'}:</strong> ${esc(d.observacoes)}</div>` : ''}
       <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
         <button class="btn btn-outline btn-sm" onclick="gerarRelatorioPDF('${esc(d.id)}')">Gerar relatório PDF</button>
         <button class="btn btn-whats btn-sm" onclick="gerarRelatorioPDF('${esc(d.id)}','whatsapp')">Enviar pelo WhatsApp</button>
@@ -2522,6 +2841,9 @@ async function gerarRelatorioPDF(id, modo){
   if(d.analise_json){
     try{ analise = JSON.parse(d.analise_json); }catch(e){ analise = null; }
   }
+
+  const lote = fotosDoLote(d, analise);
+  if(lote) return pdfLote(d, lote, analise._lote.semVisita, codigoAut, modo);
 
   const doc = novoPDF();
 
@@ -3458,7 +3780,7 @@ document.getElementById('form-login').addEventListener('submit', async (e)=>{
 
 document.getElementById('logout-btn').addEventListener('click', async ()=>{
   if(DEMO){ sairDemo(false); window.scrollTo(0,0); return; }
-  await gravarRascunho(); vistoriaAtual = null;
+  await gravarRascunho(); vistoriaAtual = null; await guardarLote(); loteAtual = null;
   if(sb) await sb.auth.signOut();
   usuarioLogado = null; CONTA = null;
   document.getElementById('badge-plano').classList.add('hidden');
