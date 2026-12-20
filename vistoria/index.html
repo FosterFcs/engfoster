@@ -580,7 +580,7 @@ async function entrarDemo(){
   if(!document.getElementById('demo-faixa')){
     const f = document.createElement('div'); f.id = 'demo-faixa';
     f.innerHTML = '👀 <b>Demonstração</b> — dados de exemplo, nada é salvo. <a href="#entrar" onclick="sairDemo(true);return false">Criar conta grátis (7 dias)</a>';
-    document.getElementById('app-shell').prepend(f);
+    document.getElementById('app-shell').before(f);
   }
   document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active', x.dataset.view === 'dashboard'));
   document.getElementById('page-title').textContent = 'Dashboard';
