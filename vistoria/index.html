@@ -772,11 +772,21 @@ function analisesDisponiveis(){
   if(!CONTA) return null;
   return (CONTA.ativo ? CONTA.restantes : 0) + (CONTA.creditos || 0);
 }
+// A função da IA só responde a endereços liberados. Se este ainda não estiver, avisa e indica onde funciona.
+async function conferirIA(){
+  if(DEMO || !navigator.onLine) return;
+  try{ await fetch(SUPA_URL + '/functions/v1/vistoria-analisar'); } // responde 405, sem gastar análise
+  catch(e){
+    const a = document.getElementById('aviso-ia');
+    if(a) a.innerHTML = '<div class="config-note"><b>Diagnóstico por foto:</b> ainda em liberação neste endereço. Por enquanto, use em <a href="https://fosterfcs.github.io/vistoria/">fosterfcs.github.io/vistoria</a>, com a mesma conta. As vistorias completas já funcionam aqui.</div>';
+  }
+}
 function renderNovo(el){
   if(CONTA && analisesDisponiveis() <= 0){ avisoPlanoEncerrado(el, 'fazer novos diagnósticos por IA', true); return; }
   imagemAtual = null; resultadoIA = null; fotosExtras = [];
   el.innerHTML = `
     ${configNote()}
+    <div id="aviso-ia"></div>
     <div class="panel">
       <h2>1. Foto da patologia</h2>
       <div class="upload-box" id="upload-box">
@@ -829,6 +839,7 @@ function renderNovo(el){
   document.getElementById('input-galeria').addEventListener('change', (e)=> processarFotoSelecionada(e.target.files[0]));
   document.getElementById('input-extra').addEventListener('change', (e)=> adicionarFotoExtra(e.target.files[0]));
   desenharExtras();
+  conferirIA();
 }
 
 function comprimirImagem(file, maxDim=1600, qualidade=0.75){
