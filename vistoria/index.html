@@ -809,6 +809,7 @@ function renderNovo(el){
         <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('input-galeria').click()">🔄 Trocar foto</button>
       </div>
       <div style="font-size:12px; color:var(--ink-soft); margin-top:6px;">Dica: marque a trinca com uma seta ou um círculo vermelho. A marcação ajuda a IA e sai no laudo. Recebeu várias fotos do cliente? Use <b>Várias fotos</b>: a IA analisa uma a uma e sai um relatório só.</div>
+      <div style="margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('input-pronto').click()">📄 Abrir relatório pronto (arquivo)</button><input type="file" id="input-pronto" accept=".json,application/json,text/plain" class="hidden" onchange="abrirRelatorioPronto(this.files[0]); this.value=''"></div>
       <input type="file" id="input-camera" accept="image/*" capture="environment" class="hidden">
       <input type="file" id="input-galeria" accept="image/*" multiple class="hidden">
       <input type="file" id="input-varias" accept="image/*" multiple class="hidden">
@@ -1177,6 +1178,20 @@ async function adicionarAoLote(files, novo){
   if(falhas) toast(`${falhas} foto(s) não puderam ser lidas. Se forem HEIC (iPhone), converta para JPG.`, false);
   if(!L.fotos.length){ loteAtual = null; return; }
   guardarLote(); abrirLote();
+}
+// Abre um relatório já preparado (.json), para revisar, ajustar e salvar na conta. Não gasta análise.
+async function abrirRelatorioPronto(file){
+  if(!file) return;
+  let r; try{ r = JSON.parse(await file.text()); }catch(e){ r = null; }
+  const t = (v, n) => (typeof v === 'string' ? v : '').slice(0, n), b64 = v => typeof v === 'string' && v.length > 100 && v.length < 2000000 && /^[A-Za-z0-9+\/=]+$/.test(v);
+  if(!r || r.tipo !== 'relatorio-fotos' || !Array.isArray(r.fotos) || !r.fotos.length || r.fotos.length > MAX_LOTE || !r.fotos.every(f => f && b64(f.img))){ toast('Este arquivo não é um relatório do VistorIA.', false); return; }
+  if(loteAtual && !confirm('Você já tem uma análise de várias fotos em andamento. Trocar pelo relatório deste arquivo?')) return;
+  const lista = v => Array.isArray(v) ? v.slice(0, 10) : [];
+  const limpa = a => { if(!a || typeof a !== 'object') return null; const o = {}; Object.keys(a).forEach(k => { if(typeof a[k] === 'string') o[k] = t(a[k], 4000); });
+    o.hipoteses_causa = lista(a.hipoteses_causa).map(h => ({ hipotese: t(h && h.hipotese, 400), mecanismo: t(h && h.mecanismo, 800) })); o.investigacoes_recomendadas = lista(a.investigacoes_recomendadas).map(x => t(x, 500)); o.perguntas_usuario = lista(a.perguntas_usuario).map(x => t(x, 500)); return o; };
+  loteAtual = { titulo: t(r.titulo, 200), local: t(r.local, 200), endereco: t(r.endereco, 300), semVisita: !!r.semVisita, conclusao: t(r.conclusao, 6000),
+    fotos: r.fotos.map(f => { const a = limpa(f.analise); return { img: f.img, legenda: t(f.legenda, 90), obs: t(f.obs, 1500), analise: a, risco: a ? (ORDEM_RISCO.includes(f.risco) ? f.risco : 'indeterminado') : '', estado: a ? 'ok' : '' }; }) };
+  await guardarLote(); abrirLote(); toast('Relatório aberto. Revise e toque em Salvar.');
 }
 function abrirLote(){
   const L = loteAtual, el = document.getElementById('content'); if(!L) return;
